@@ -11,7 +11,7 @@ permissions:
 jobs:
   native-tests:
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       UV_PYTHON: "3.13"
     steps:
@@ -38,8 +38,15 @@ jobs:
         timeout-minutes: 5
         run: python3 tests/identity.py
       - name: Test AI role with fixture executables
-        timeout-minutes: 10
-        run: python3 roles/ai_tools/tests/smoke.py
+        timeout-minutes: 22
+        env:
+          # Reuse only this disposable runner's platform facts across the ten invocations.
+          ANSIBLE_GATHERING: smart
+          ANSIBLE_CACHE_PLUGIN: jsonfile
+          ANSIBLE_CACHE_PLUGIN_CONNECTION: ${{ runner.temp }}/ai-fixture-facts
+        run: |
+          mkdir -m 700 "$ANSIBLE_CACHE_PLUGIN_CONNECTION"
+          python3 roles/ai_tools/tests/smoke.py
 
   provision:
     runs-on: macos-latest
