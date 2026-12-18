@@ -3,7 +3,7 @@
   hosts: all
   become: false
   gather_facts: true
-  # These standalone roles only need the target user, platform and Python.
-  gather_subset: ["!all", "!min", user, platform, python]
+  # Identity checks only need the account running the play.
+  gather_subset: ["!all", "!min", user]
   roles:
     - role: developer_identity
