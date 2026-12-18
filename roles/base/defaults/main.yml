@@ -1,0 +1,15 @@
+---
+base_cli_packages: []
+base_configure_shell: true
+base_uv_tools_to_install: []
+base_compat_system_packages: [git]
+base_compat_formulae:
+  gh: workstation/compat/workstation-gh
+  chezmoi: workstation/compat/workstation-chezmoi
+  starship: workstation/compat/workstation-starship
+  fzf: workstation/compat/workstation-fzf
+  uv: workstation/compat/workstation-uv
+  neovim: workstation/compat/workstation-neovim
+  zoxide: workstation/compat/workstation-zoxide
+base_compat_casks:
+  gnupg: workstation/compat/workstation-gpg-suite-no-mail

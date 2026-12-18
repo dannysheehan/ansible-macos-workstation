@@ -1,0 +1,98 @@
+---
+- name: Test core package selection without connecting to a Mac
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all.yml
+  tasks:
+    - name: Exercise platform and installed-package scenarios
+      ansible.builtin.include_tasks: selection-case.yml
+      loop:
+        - name: Modern Mac
+          compat: false
+          installed: []
+          expected_formulae: [git, gnupg, gh, chezmoi, uv, neovim]
+          expected_casks: []
+          excluded_formulae: [workstation/compat/workstation-uv]
+        - name: Fresh compatibility Mac
+          compat: true
+          installed: []
+          expected_formulae:
+            - workstation/compat/workstation-gh
+            - workstation/compat/workstation-chezmoi
+            - workstation/compat/workstation-uv
+            - workstation/compat/workstation-neovim
+          expected_casks: [workstation/compat/workstation-gpg-suite-no-mail]
+          excluded_formulae: [git, gnupg, gh, chezmoi, uv, neovim]
+        - name: Existing standard packages on compatibility Mac
+          compat: true
+          installed: [gh, gnupg, chezmoi]
+          expected_formulae: [gh, gnupg, chezmoi, workstation/compat/workstation-uv]
+          expected_casks: []
+          excluded_formulae: [git, workstation/compat/workstation-gh, workstation/compat/workstation-chezmoi]
+      loop_control:
+        loop_var: selection_case
+        label: "{{ selection_case.name }}"
+
+    - name: Create an isolated home for shell ownership tests
+      ansible.builtin.tempfile:
+        state: directory
+      register: shell_home
+
+    - name: Exercise shell fallbacks without touching the controller's profiles
+      vars:
+        base_user_home: "{{ shell_home.path }}"
+        chezmoi_executable: "{{ shell_home.path }}/chezmoi"
+        homebrew_binary: /opt/homebrew/bin/brew
+        socket_firewall_enabled: true
+      block:
+        - name: Simulate a user managing only the login profile
+          ansible.builtin.copy:
+            dest: "{{ chezmoi_executable }}"
+            mode: "0700"
+            content: |
+              #!/bin/sh
+              echo .zprofile
+              if test -f "$(dirname "$0")/.zshrc"; then echo .zshrc; fi
+
+        - name: Configure profiles with partial chezmoi coverage
+          ansible.builtin.include_tasks: ../roles/base/tasks/shell.yml
+
+        - name: Confirm only the unmanaged Socket loader was installed
+          ansible.builtin.assert:
+            that:
+              - (base_user_home ~ '/.zprofile') is not exists
+              - "'socket/aliases.zsh' in lookup('file', base_user_home ~ '/.zshrc')"
+
+        - name: Adopt a custom interactive profile in chezmoi
+          ansible.builtin.copy:
+            dest: "{{ base_user_home }}/.zshrc"
+            mode: "0600"
+            content: "# Managed by chezmoi"
+
+        - name: Configure profiles with both files managed
+          ansible.builtin.include_tasks: ../roles/base/tasks/shell.yml
+
+        - name: Confirm both profiles were left alone
+          ansible.builtin.assert:
+            that:
+              - (base_user_home ~ '/.zprofile') is not exists
+              - "lookup('file', base_user_home ~ '/.zshrc') == '# Managed by chezmoi'"
+
+        - name: Simulate a fresh Mac before chezmoi installation
+          ansible.builtin.file:
+            path: "{{ chezmoi_executable }}"
+            state: absent
+
+        - name: Configure profiles without chezmoi
+          ansible.builtin.include_tasks: ../roles/base/tasks/shell.yml
+
+        - name: Confirm Homebrew initialization is available
+          ansible.builtin.assert:
+            that: "'/opt/homebrew/bin/brew shellenv' in lookup('file', base_user_home ~ '/.zprofile')"
+      always:
+        - name: Remove the isolated home
+          ansible.builtin.file:
+            path: "{{ shell_home.path }}"
+            state: absent

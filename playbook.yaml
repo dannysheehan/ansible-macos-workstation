@@ -1,0 +1,65 @@
+---
+- name: Configure macOS workstation
+  hosts: all
+  gather_facts: true
+  become: false
+  environment: "{{ workstation_command_environment }}"
+
+  pre_tasks:
+    - name: Validate workstation prerequisites
+      ansible.builtin.import_tasks: tasks/preflight.yml
+      tags: [always]
+
+  roles:
+    - role: homebrew
+      tags: [repositories, always]
+    - role: base
+      tags: [base, always]
+    - role: cli-tools
+      tags: [cli-tools, tools]
+      when: cli_tools_enabled | bool
+    - role: kubernetes-tools
+      tags: [kubernetes, cli-tools, tools]
+      when: kubernetes_tools_enabled | bool
+    - role: gui-applications
+      tags: [gui, desktop]
+      when: workstation_install_gui_apps | bool
+    - role: containers
+      tags: [containers, optional]
+      when: containers_enabled | bool
+    - role: macos-defaults
+      tags: [preferences]
+
+    - role: ai_tools
+      tags: [ai-tools]
+      when: ai_tools_enabled | default(false) | bool
+
+  post_tasks:
+    - name: Install 1Password CLI
+      community.general.homebrew_cask:
+        name: 1password-cli
+        path: "{{ homebrew_prefix }}/bin"
+        state: "{{ homebrew_package_state }}"
+        sudo_password: "{{ ansible_become_password | default(omit) }}"
+      become: false
+      when: onepassword_cli_enabled | bool
+      tags: [onepassword, cli-tools, tools]
+
+    - name: Install selected media tools
+      community.general.homebrew:
+        name: "{{ media_packages }}"
+        path: "{{ homebrew_prefix }}/bin"
+        state: "{{ homebrew_package_state }}"
+        force_formula: true
+      when: media_packages | length > 0
+      tags: [media]
+
+    - name: Enable and verify the macOS application firewall
+      ansible.builtin.import_tasks: tasks/firewall.yml
+      when: manage_macos_firewall | bool
+      tags: [firewall]
+
+    - name: Reconcile the user's dotfiles
+      ansible.builtin.import_tasks: tasks/chezmoi.yml
+      when: chezmoi_apply_enabled | bool
+      tags: [chezmoi, dotfiles]

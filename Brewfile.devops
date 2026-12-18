@@ -1,0 +1,8 @@
+# Generated from group_vars/all.yml by scripts/generate-brewfile.rb.
+tap "hashicorp/tap"
+brew "hashicorp/tap/terraform", trusted: true
+brew "hashicorp/tap/vault", trusted: true
+brew "jq"
+brew "yq"
+brew "trivy"
+cask "1password-cli"

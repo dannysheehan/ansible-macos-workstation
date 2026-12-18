@@ -1,0 +1,49 @@
+---
+- name: Read Homebrew repository location
+  ansible.builtin.command:
+    argv: ["{{ homebrew_binary }}", --repository]
+  register: homebrew_repository
+  changed_when: false
+  check_mode: false
+
+- name: Read installed formula names
+  ansible.builtin.command:
+    argv: ["{{ homebrew_binary }}", list, --formula]
+  register: homebrew_installed
+  changed_when: false
+  check_mode: false
+
+- name: Check whether Homebrew requires tap trust
+  ansible.builtin.command:
+    argv: ["{{ homebrew_binary }}", help, trust]
+  register: homebrew_trust_help
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Read trusted package definitions
+  ansible.builtin.command:
+    argv: ["{{ homebrew_binary }}", trust, --json=v1]
+  register: homebrew_trust_query
+  changed_when: false
+  check_mode: false
+  when: homebrew_trust_help.rc == 0
+
+- name: Record Homebrew state
+  ansible.builtin.set_fact:
+    homebrew_installed_formulae: "{{ homebrew_installed.stdout_lines }}"
+    homebrew_trust_supported: "{{ homebrew_trust_help.rc == 0 }}"
+    homebrew_trust_state: "{{ homebrew_trust_query.stdout | default('{}') | from_json }}"
+    homebrew_compat_tap_path: "{{ homebrew_repository.stdout }}/Library/Taps/workstation/homebrew-compat"
+    homebrew_compat_ready: true
+
+- name: Configure compatible upstream package definitions
+  ansible.builtin.include_tasks: compatibility.yml
+  when: workstation_compatibility_enabled | bool
+
+- name: Refresh Homebrew metadata when explicitly requested
+  community.general.homebrew:
+    path: "{{ homebrew_prefix }}/bin"
+    update_homebrew: true
+  become: false
+  when: homebrew_update_enabled | bool

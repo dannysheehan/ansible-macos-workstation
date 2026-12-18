@@ -1,0 +1,19 @@
+---
+- name: Set package-selection inputs
+  ansible.builtin.set_fact:
+    workstation_compatibility_enabled: "{{ selection_case.compat }}"
+    homebrew_installed_formulae: "{{ selection_case.installed }}"
+
+- name: Run the actual base role package-selection tasks
+  ansible.builtin.include_role:
+    name: base
+    tasks_from: select-packages
+
+- name: Assert the selected packages match the platform requirements
+  ansible.builtin.assert:
+    that:
+      - selection_case.expected_formulae | difference(base_selected_formulae) | length == 0
+      - selection_case.excluded_formulae | intersect(base_selected_formulae) | length == 0
+      - selection_case.expected_casks | sort == base_selected_casks | sort
+      - base_selected_formulae | unique | length == base_selected_formulae | length
+    success_msg: "{{ selection_case.name }} selects the expected providers."

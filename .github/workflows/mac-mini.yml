@@ -1,0 +1,45 @@
+---
+name: Mac mini workstation
+"on": [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      INVENTORY: inventory/local
+      ARGS: -e @inventory/examples/desktop.yml
+      UV_PYTHON: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check native Apple Silicon and modern macOS
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(sw_vers -productVersion | cut -d. -f1)" -ge 15
+      - name: Prepare the controller
+        run: |
+          command -v uv || brew install uv
+          make setup
+      - name: Check shared manifests and package selection
+        run: |
+          make test
+          python3 tests/identity.py
+          python3 roles/ai_tools/tests/smoke.py
+      - name: Exercise local installation and shell integrations
+        run: |
+          ./scripts/bootstrap-local.sh
+          eval "$(brew shellenv)"
+          zsh -fic 'source home/dot_zshrc; (( $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))'
+      - name: Preview and apply the mini profile
+        run: |
+          make check
+          make apply
+      - name: Verify repeat deployment and smoke checks
+        shell: bash
+        run: |
+          set -o pipefail
+          make apply | tee "$RUNNER_TEMP/repeat.log"
+          grep -Eq '^localhost +: .*changed=0 +unreachable=0 +failed=0' "$RUNNER_TEMP/repeat.log"
+          make smoke

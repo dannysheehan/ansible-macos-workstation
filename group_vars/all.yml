@@ -1,0 +1,112 @@
+---
+# Preserve the tested CLI-only rollout. Optional roles require explicit opt-in.
+socket_firewall_enabled: false  # Opt in for public registries on this workstation.
+cli_tools_enabled: false
+kubernetes_tools_enabled: "{{ cli_tools_enabled }}"
+workstation_install_gui_apps: false
+gui_install_knockknock: false  # On-demand audit of software that starts automatically on this Mac.
+containers_enabled: false
+onepassword_enabled: true
+onepassword_cli_enabled: "{{ (cli_tools_enabled | bool) and (onepassword_enabled | bool) }}"
+# False leaves the current macOS firewall policy unmanaged.
+manage_macos_firewall: false
+
+# Auto-select compatible upstream binaries on Intel or macOS 13/14.
+# Set workstation_compatibility_override to true/false to override detection.
+workstation_compatibility_enabled: >-
+  {{ workstation_compatibility_override | default(
+       ansible_facts['architecture'] == 'x86_64' or
+       ansible_facts['distribution_major_version'] | int < 15) }}
+
+homebrew_prefix: "{{ '/opt/homebrew' if ansible_facts.get('architecture', '') in ['arm64', 'aarch64'] else '/usr/local' }}"
+homebrew_binary: "{{ homebrew_prefix }}/bin/brew"
+# Keep upgrades deliberate so a routine workstation run does not change tool versions mid-project.
+homebrew_package_state: present
+homebrew_update_enabled: false
+# SSH sessions can start without the interactive shell PATH. Prefer the architecture-native brew and its tools.
+workstation_command_environment:
+  PATH: "{{ homebrew_prefix }}/bin:{{ homebrew_prefix }}/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+  HOMEBREW_NO_ASK: "1"
+  LC_ALL: en_US.UTF-8
+
+base_user_name: "{{ ansible_facts['user_id'] }}"
+base_user_home: "{{ ansible_facts['user_dir'] }}"
+# Give one tool ownership of the login profile so Ansible and chezmoi do not overwrite each other.
+base_configure_shell: "{{ not (chezmoi_apply_enabled | bool) }}"
+base_cli_packages:
+  - git  # Track changes to code and infrastructure definitions.
+  - gnupg  # Verify signed artifacts, including the Helm Diff release.
+  - tree  # Inspect repository and configuration directory layouts.
+  - gh  # Review pull requests and inspect GitHub Actions runs from the terminal.
+  - chezmoi  # Preview and apply the user’s version-controlled dotfiles.
+  - starship  # Show repository and environment context in the shell prompt.
+  - fzf  # Search shell history and file candidates interactively.
+  - ripgrep  # Search code, manifests and logs recursively with rg.
+  - uv  # Create Python environments and install isolated Python CLI tools.
+  - neovim  # Edit files in a terminal, including over SSH.
+  - zoxide  # Jump to frequently used project directories.
+  - zsh-autosuggestions  # Suggest commands from shell history as you type.
+  - zsh-syntax-highlighting  # Highlight command syntax before execution.
+base_uv_tools_to_install: []
+
+# Match the Ubuntu repo's optional DevOps tool set.
+cli_tools_taps:
+  - hashicorp/tap  # Use HashiCorp’s distribution channel for Terraform and Vault.
+cli_tools_packages:
+  - hashicorp/tap/terraform  # Preview and apply infrastructure changes from code.
+  - hashicorp/tap/vault  # Authenticate to Vault and work with secrets from the CLI.
+  - jq  # Filter and reshape JSON from APIs and command output.
+  - yq  # Read and edit YAML in manifests, values files and playbooks.
+  - trivy  # Scan container images and infrastructure configuration for known issues.
+media_packages: []
+
+kubernetes_tools_packages:
+  - kubernetes-cli  # Provides kubectl for inspecting and managing cluster resources.
+  - helm  # Install and upgrade chart releases. The role adds Helm Diff to preview changes.
+  - k9s  # Browse workloads, events and logs in an interactive terminal.
+  - kubectx  # Switch clusters with kubectx and namespaces with kubens.
+  - stern  # Follow logs across multiple pods during a rollout.
+  - kubeconform  # Validate manifest schemas before sending changes to a cluster.
+
+# Desktop profile shared by the macos inventory host and local bootstrap.
+# Values are the minimum macOS major version selected by this workstation profile.
+workstation_desktop_casks:
+  zed: 13
+  brave-browser: 13
+  orbstack: 14
+
+gui_apps_formula_packages: [powershell]  # Run cross-platform PowerShell automation with pwsh.
+gui_apps_cask_packages: "{{ gui_apps_shared_casks + (gui_apps_extra_casks | default([])) }}"
+gui_selected_casks: >-
+  {{ (gui_apps_cask_packages
+      + (['1password'] if gui_install_onepassword | default(onepassword_enabled) | bool else [])
+      + (['knockknock'] if gui_install_knockknock | bool else [])) | unique | list }}
+gui_apps_shared_casks:
+  - brave-browser  # Primary browser for web apps and infrastructure consoles.
+  - warp  # Interactive terminal for local development sessions.
+  - insync  # Sync selected cloud-drive files to the desktop.
+  - zed  # Primary graphical editor for project work.
+  - raspberry-pi-imager  # Write bootable OS images to media for Raspberry Pi devices.
+  - obsidian  # Keep and search local Markdown notes and runbooks.
+  - telegram  # Access Telegram conversations from the workstation.
+  - postman  # Exercise APIs and reuse saved request collections.
+  - slack  # Follow team conversations and operational notifications.
+
+containers_packages:
+  - colima  # Run a local Linux VM for containers on hosts that select Colima.
+  - docker  # Send commands to the Docker engine in the selected context.
+  - docker-compose  # Start and manage multi-service applications from Compose files.
+  - docker-buildx  # Build images with BuildKit, including multi-platform builds.
+
+# Dotfiles remain owned by chezmoi; applying them is an explicit opt-in.
+chezmoi_apply_enabled: false
+chezmoi_executable: "{{ homebrew_prefix }}/bin/chezmoi"
+chezmoi_source_repo: ""
+# Alternatively use an existing checkout on the target Mac.
+chezmoi_source_dir: ""
+
+# Optional macOS preferences, applied for the logged-in workstation user.
+# Example: [{domain: NSGlobalDomain, key: AppleShowAllExtensions, type: bool, value: true}]
+macos_defaults: []

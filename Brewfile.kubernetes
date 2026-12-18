@@ -1,0 +1,7 @@
+# Generated from group_vars/all.yml by scripts/generate-brewfile.rb.
+brew "kubernetes-cli"
+brew "helm"
+brew "k9s"
+brew "kubectx"
+brew "stern"
+brew "kubeconform"

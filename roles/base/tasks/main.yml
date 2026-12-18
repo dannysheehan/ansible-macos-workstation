@@ -1,0 +1,53 @@
+---
+- name: Select core packages for this Mac
+  ansible.builtin.import_tasks: select-packages.yml
+
+- name: Report package work waiting on compatibility tap setup
+  ansible.builtin.debug:
+    msg:
+      formulae: "{{ base_selected_formulae }}"
+      casks: "{{ base_selected_casks }}"
+      note: Apply the pending tap definitions and trust entries before Homebrew can inspect these packages.
+  changed_when: true
+  when: not homebrew_compat_ready | bool
+
+- name: Install core command-line packages
+  community.general.homebrew:
+    name: "{{ base_selected_formulae }}"
+    path: "{{ homebrew_prefix }}/bin"
+    state: "{{ homebrew_package_state }}"
+    force_formula: true
+  become: false
+  when:
+    - homebrew_compat_ready | bool
+    - base_selected_formulae | length > 0
+
+- name: Install compatible vendor packages
+  community.general.homebrew_cask:
+    name: "{{ base_selected_casks }}"
+    path: "{{ homebrew_prefix }}/bin"
+    state: "{{ homebrew_package_state }}"
+    sudo_password: "{{ ansible_become_password | default(omit) }}"
+  become: false
+  when:
+    - homebrew_compat_ready | bool
+    - base_selected_casks | length > 0
+
+- name: Configure Socket Firewall for selected workstations
+  ansible.builtin.import_tasks: socket-firewall.yml
+  when: socket_firewall_enabled | bool
+  tags: [socket]
+
+- name: Configure unmanaged shell profiles
+  ansible.builtin.import_tasks: shell.yml
+  when: base_configure_shell | bool
+
+- name: Install Python CLI applications with uv
+  ansible.builtin.command:
+    argv: >-
+      {{ ([base_user_home ~ '/.local/bin/sfw'] if socket_firewall_enabled | bool else [])
+         + ['uv', 'tool', 'install', item.name] }}
+    creates: "{{ base_user_home }}/.local/bin/{{ item.executable | default(item.name) }}"
+  loop: "{{ base_uv_tools_to_install }}"
+  environment:
+    UV_TOOL_BIN_DIR: "{{ base_user_home }}/.local/bin"

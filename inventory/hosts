@@ -1,0 +1,3 @@
+[workstations]
+# Uses your existing SSH configuration, including user, port and identity.
+macos ansible_host=macos

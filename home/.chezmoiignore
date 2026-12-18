@@ -1,0 +1,4 @@
+{{ if ne .chezmoi.os "darwin" }}
+.ssh/config.d/1password.conf
+.config/zed/settings.json
+{{ end }}

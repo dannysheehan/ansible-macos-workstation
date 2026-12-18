@@ -1,0 +1,73 @@
+---
+- name: Inspect existing local compatibility tap
+  ansible.builtin.stat:
+    path: "{{ homebrew_compat_tap_path }}"
+    follow: false
+  register: homebrew_compat_directory
+
+- name: Inspect compatibility tap ownership marker
+  ansible.builtin.stat:
+    path: "{{ homebrew_compat_tap_path }}/.managed-by-macos-devops-workstations"
+  register: homebrew_compat_marker
+
+- name: Protect unrelated or symlinked taps
+  ansible.builtin.assert:
+    that:
+      - not (homebrew_compat_directory.stat.islnk | default(false))
+      - not homebrew_compat_directory.stat.exists or homebrew_compat_marker.stat.isreg | default(false)
+    fail_msg: Refusing to overwrite an unmanaged workstation/compat tap.
+
+- name: Ensure compatibility tap directory exists
+  ansible.builtin.file:
+    path: "{{ homebrew_compat_tap_path }}"
+    state: directory
+    mode: "0755"
+
+- name: Mark the tap as managed by this project
+  ansible.builtin.copy:
+    content: ""
+    dest: "{{ homebrew_compat_tap_path }}/.managed-by-macos-devops-workstations"
+    force: false
+    mode: "0644"
+
+- name: Install checksum-pinned compatibility definitions
+  ansible.builtin.copy:
+    src: compat-tap/
+    dest: "{{ homebrew_compat_tap_path }}/"
+    mode: "0644"
+    directory_mode: "0755"
+  register: homebrew_compat_copy
+
+- name: Discover shipped formula and cask names
+  ansible.builtin.set_fact:
+    homebrew_compat_formulae: >-
+      {{ lookup('ansible.builtin.fileglob', role_path ~ '/files/compat-tap/Formula/*.rb', wantlist=True)
+         | map('basename') | map('regex_replace', '\.rb$', '')
+         | map('regex_replace', '^', 'workstation/compat/') | list }}
+    homebrew_compat_casks: >-
+      {{ lookup('ansible.builtin.fileglob', role_path ~ '/files/compat-tap/Casks/*.rb', wantlist=True)
+         | map('basename') | map('regex_replace', '\.rb$', '')
+         | map('regex_replace', '^', 'workstation/compat/') | list }}
+
+- name: Trust only shipped formula definitions
+  ansible.builtin.command:
+    argv: ["{{ homebrew_binary }}", trust, --formula, "{{ item }}"]
+  loop: "{{ homebrew_compat_formulae | difference(homebrew_trust_state.formulae | default([])) }}"
+  changed_when: true
+  when: homebrew_trust_supported | bool
+
+- name: Trust only shipped cask definitions
+  ansible.builtin.command:
+    argv: ["{{ homebrew_binary }}", trust, --cask, "{{ item }}"]
+  loop: "{{ homebrew_compat_casks | difference(homebrew_trust_state.casks | default([])) }}"
+  changed_when: true
+  when: homebrew_trust_supported | bool
+
+- name: Defer package inspection until pending tap changes are applied
+  ansible.builtin.set_fact:
+    homebrew_compat_ready: >-
+      {{ not ansible_check_mode or (
+         not homebrew_compat_copy.changed and (
+           not homebrew_trust_supported or (
+             homebrew_compat_formulae | difference(homebrew_trust_state.formulae | default([])) | length == 0 and
+             homebrew_compat_casks | difference(homebrew_trust_state.casks | default([])) | length == 0))) }}

@@ -1,0 +1,28 @@
+.DS_Store
+*.log
+.env
+.venv/
+__pycache__/
+.ansible/
+
+# Local inventories, device settings and credentials stay out of release archives.
+/inventory/private/
+/host_vars/*
+!/host_vars/*.example.yml
+/.vault-password*
+*.pem
+*.key
+/inventory/mac-mini
+
+# Keep local agent state and machine-specific credentials private.
+/.codex
+/plans/
+/inventory/host_vars/*
+!/inventory/host_vars/*.example.yml
+.env.*
+!.env.example
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*
+*.kubeconfig

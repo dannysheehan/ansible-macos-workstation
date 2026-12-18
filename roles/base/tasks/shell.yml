@@ -1,0 +1,36 @@
+---
+# Chezmoi may run independently of the playbook. Check each destination
+# even during a preview, when the first install may still be pending.
+- name: Check whether chezmoi is installed
+  ansible.builtin.stat:
+    path: "{{ chezmoi_executable }}"
+  register: base_chezmoi_binary
+
+- name: Identify files managed by the user's active chezmoi source
+  ansible.builtin.command:
+    argv: ["{{ chezmoi_executable }}", --no-tty, managed, --path-style, relative]
+  register: base_managed_files
+  changed_when: false
+  check_mode: false
+  when: base_chezmoi_binary.stat.exists
+
+- name: Initialize Homebrew in the user's login shell
+  ansible.builtin.lineinfile:
+    path: "{{ base_user_home }}/.zprofile"
+    regexp: '^\s*[^#\s].*brew\s+shellenv'
+    line: 'eval "$({{ homebrew_binary }} shellenv)"'
+    create: true
+    mode: "0644"
+  when: "'.zprofile' not in (base_managed_files.stdout_lines | default([]))"
+
+- name: Load the aliases in an existing or new interactive zsh profile
+  ansible.builtin.lineinfile:
+    path: "{{ base_user_home }}/.zshrc"
+    line: '[[ ! -r "$HOME/.config/socket/aliases.zsh" ]] || source "$HOME/.config/socket/aliases.zsh"'
+    insertbefore: BOF
+    create: true
+    mode: "0600"
+  when:
+    - socket_firewall_enabled | bool
+    - not (chezmoi_apply_enabled | bool)
+    - "'.zshrc' not in (base_managed_files.stdout_lines | default([]))"

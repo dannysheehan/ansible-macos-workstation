@@ -1,0 +1,27 @@
+---
+- name: Initialize selected core packages
+  ansible.builtin.set_fact:
+    base_selected_formulae: []
+    base_selected_casks: []
+
+- name: Select core formulae and preserve existing standard installations
+  ansible.builtin.set_fact:
+    base_selected_formulae: >-
+      {{ base_selected_formulae + [
+         base_compat_formulae.get(item, item)
+         if workstation_compatibility_enabled | bool and item not in homebrew_installed_formulae
+         else item] }}
+  loop: "{{ base_cli_packages }}"
+  when: >-
+    not workstation_compatibility_enabled | bool or (
+      item not in base_compat_system_packages and
+      (item not in base_compat_casks or item in homebrew_installed_formulae))
+
+- name: Select compatible vendor installers where needed
+  ansible.builtin.set_fact:
+    base_selected_casks: "{{ base_selected_casks + [base_compat_casks[item]] }}"
+  loop: "{{ base_cli_packages }}"
+  when:
+    - workstation_compatibility_enabled | bool
+    - item in base_compat_casks
+    - item not in homebrew_installed_formulae

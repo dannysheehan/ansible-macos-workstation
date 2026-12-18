@@ -1,0 +1,28 @@
+{
+  // UI & Typography
+  "ui_font_size": 15,
+  "buffer_font_size": 14,
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "One Dark"
+  },
+
+  // Editor behavior
+  "format_on_save": "on",
+  "ensure_final_newline_on_save": true,
+  "remove_trailing_whitespace_on_save": true,
+  "autosave": "on_focus_change",
+
+  // Built-in terminal uses your login Zsh shell
+  "terminal": {
+    "shell": "system",
+    "copy_on_select": true
+  },
+
+  // Privacy: disable telemetry by default
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  }
+}

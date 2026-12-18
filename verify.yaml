@@ -1,0 +1,126 @@
+---
+- name: Verify macOS core workstation without provisioning
+  hosts: all
+  gather_facts: true
+  become: false
+  environment: "{{ workstation_command_environment }}"
+  tasks:
+    - name: Validate workstation prerequisites
+      ansible.builtin.import_tasks: tasks/preflight.yml
+
+    - name: Verify the selected Socket executable starts
+      ansible.builtin.command:
+        argv: ["{{ base_user_home }}/.local/bin/sfw", --help]
+      changed_when: false
+      check_mode: false
+      when: socket_firewall_enabled | bool
+
+    - name: Run installed core executables
+      ansible.builtin.command:
+        argv: ["{{ item }}", --version]
+      loop: [git, gh, gpg, tree, chezmoi, starship, fzf, rg, uv, nvim, zoxide]
+      changed_when: false
+      check_mode: false
+
+    - name: Verify selected DevOps, Kubernetes and media formulae
+      community.general.homebrew:
+        name: "{{ selected_formulae }}"
+        path: "{{ homebrew_prefix }}/bin"
+        state: present
+        force_formula: true
+      vars:
+        selected_formulae: >-
+          {{ (cli_tools_packages if cli_tools_enabled | bool else [])
+             + (kubernetes_tools_packages if kubernetes_tools_enabled | bool else []) + media_packages }}
+      check_mode: true
+      register: workstation_formula_check
+      failed_when: workstation_formula_check is failed or workstation_formula_check is changed
+      when: selected_formulae | length > 0
+
+    - name: Verify Helm Diff
+      ansible.builtin.command:
+        argv: ["{{ homebrew_prefix }}/bin/helm", diff, version]
+      changed_when: false
+      check_mode: false
+      when: kubernetes_tools_enabled | bool
+
+    - name: Verify the 1Password CLI
+      ansible.builtin.command:
+        argv: [op, --version]
+      changed_when: false
+      check_mode: false
+      when: onepassword_cli_enabled | bool
+
+    - name: Inspect shell plugin files
+      ansible.builtin.stat:
+        path: "{{ homebrew_prefix }}/share/{{ item }}/{{ item }}.zsh"
+      loop: [zsh-autosuggestions, zsh-syntax-highlighting]
+      register: workstation_plugins
+
+    - name: Require installed shell plugin files
+      ansible.builtin.assert:
+        that: item.stat.exists
+      loop: "{{ workstation_plugins.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Verify Neovim can load its packaged runtime
+      ansible.builtin.command:
+        argv:
+          - nvim
+          - --headless
+          - -u
+          - NONE
+          - '+lua assert(vim.fn.filereadable(vim.env.VIMRUNTIME .. "/doc/help.txt") == 1)'
+          - +qa
+      changed_when: false
+      check_mode: false
+
+    - name: Verify fzf filtering
+      ansible.builtin.command:
+        argv: [fzf, --filter=needle]
+        stdin: "needle\nother"
+      register: workstation_fzf
+      changed_when: false
+      failed_when: workstation_fzf.rc != 0 or workstation_fzf.stdout != 'needle'
+      check_mode: false
+
+    - name: Verify selected desktop casks are installed
+      ansible.builtin.command:
+        argv: ["{{ homebrew_binary }}", list, --cask, --versions, "{{ item }}"]
+      register: workstation_gui_cask
+      failed_when: workstation_gui_cask.rc != 0 or workstation_gui_cask.stdout | trim | length == 0
+      changed_when: false
+      check_mode: false
+      loop: "{{ gui_selected_casks }}"
+      when: workstation_install_gui_apps | bool
+
+    - name: Read macOS security settings
+      ansible.builtin.command:
+        argv: "{{ item.argv }}"
+      loop:
+        - name: FileVault
+          argv: [/usr/bin/fdesetup, status]
+        - name: Application firewall
+          argv: [/usr/libexec/ApplicationFirewall/socketfilterfw, --getglobalstate]
+        - name: Gatekeeper
+          argv: [/usr/sbin/spctl, --status]
+        - name: Automatic update checking preference
+          argv: [/usr/bin/defaults, read, /Library/Preferences/com.apple.SoftwareUpdate, AutomaticCheckEnabled]
+        - name: Automatic security update installation preference
+          argv: [/usr/bin/defaults, read, /Library/Preferences/com.apple.SoftwareUpdate, CriticalUpdateInstall]
+      loop_control:
+        label: "{{ item.name }}"
+      register: workstation_security
+      check_mode: false
+      changed_when: false
+      failed_when: false
+      tags: [security]
+
+    - name: Report macOS security settings
+      ansible.builtin.debug:
+        msg: "{{ item.stdout | trim if item.stdout | default('') | trim else 'Unavailable or unset (exit ' ~ item.rc ~ ')' }}"
+      loop: "{{ workstation_security.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      tags: [security]

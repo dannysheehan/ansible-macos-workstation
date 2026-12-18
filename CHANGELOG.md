@@ -1,0 +1,10 @@
+# Changelog
+
+## Unreleased
+
+- Add a controller and workstation bootstrap guide, example inventories and
+  explicit inventory selection with `target-ping`, `target-check` and `target-apply`.
+- Add local interactive GitHub key setup and an optional Ansible identity audit.
+- Separate local inventory from distributed examples. Back up legacy machine
+  files before updating an existing checkout.
+- Move the optional desktop selections into inventory/examples. Preserve existing inventory/mac-mini and host_vars files locally before updating.

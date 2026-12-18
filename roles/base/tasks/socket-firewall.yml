@@ -1,0 +1,18 @@
+---
+- name: Verify or install the pinned Socket release
+  ansible.builtin.script: "install-socket-firewall.sh {{ '--check' if ansible_check_mode else '' }}"
+  register: base_socket_install
+  changed_when: "'Install Socket Firewall Free' in base_socket_install.stdout"
+  check_mode: false
+
+- name: Create the Socket shell configuration directory
+  ansible.builtin.file:
+    path: "{{ base_user_home }}/.config/socket"
+    state: directory
+    mode: "0755"
+
+- name: Install interactive package-manager aliases
+  ansible.builtin.copy:
+    src: socket-aliases.zsh
+    dest: "{{ base_user_home }}/.config/socket/aliases.zsh"
+    mode: "0644"

@@ -1,0 +1,23 @@
+---
+- name: Install container tools without starting a VM
+  community.general.homebrew:
+    name: "{{ containers_packages }}"
+    path: "{{ homebrew_prefix }}/bin"
+    state: "{{ homebrew_package_state }}"
+    force_formula: true
+  become: false
+
+- name: Create the user's Docker CLI plugin directory
+  ansible.builtin.file:
+    path: "{{ base_user_home }}/.docker/cli-plugins"
+    state: directory
+    mode: "0755"
+  when: containers_packages | intersect(['docker-compose', 'docker-buildx']) | length > 0
+
+- name: Expose installed Homebrew plugins to the Docker CLI
+  ansible.builtin.file:
+    src: "{{ homebrew_prefix }}/lib/docker/cli-plugins/{{ item }}"
+    dest: "{{ base_user_home }}/.docker/cli-plugins/{{ item }}"
+    state: link
+    force: "{{ ansible_check_mode }}"
+  loop: "{{ containers_packages | intersect(['docker-compose', 'docker-buildx']) }}"

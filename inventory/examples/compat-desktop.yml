@@ -1,0 +1,10 @@
+---
+# Interactive desktop on the existing SSH target. Other inventories default to CLI only.
+workstation_install_gui_apps: true
+gui_apps_formula_packages: []
+gui_apps_cask_packages: >-
+  {{ workstation_desktop_casks | dict2items
+     | selectattr('value', 'le', ansible_facts['distribution_major_version'] | int)
+     | map(attribute='key') | list }}
+# Keep 1Password available independently through the independent CLI setting.
+gui_install_onepassword: false

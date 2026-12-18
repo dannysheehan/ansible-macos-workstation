@@ -1,0 +1,32 @@
+[[ ! -r "$HOME/.config/socket/aliases.zsh" ]] || source "$HOME/.config/socket/aliases.zsh"
+
+export EDITOR=nvim
+export VISUAL=nvim
+if command -v zed >/dev/null; then
+  export VISUAL='zed --wait'
+fi
+
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
+
+if command -v fzf >/dev/null && fzf --zsh >/dev/null 2>&1; then
+  source <(fzf --zsh)
+fi
+if command -v starship >/dev/null; then
+  eval "$(starship init zsh)"
+fi
+if command -v zoxide >/dev/null; then
+  eval "$(zoxide init zsh)"
+fi
+
+if [[ -n ${HOMEBREW_PREFIX:-} ]]; then
+  if [[ -r "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
+    source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+  fi
+  # Load after all interactive widgets and plugins.
+  if [[ -r "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
+    source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  fi
+fi

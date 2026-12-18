@@ -1,0 +1,16 @@
+---
+workstation_install_gui_apps: true
+manage_macos_firewall: true
+socket_firewall_enabled: true
+cli_tools_enabled: true
+onepassword_cli_enabled: true  # Use op for per-command secret injection in automation.
+media_packages: [ffmpeg]  # Inspect and convert audio or video on the desktop.
+kubernetes_tools_enabled: true
+containers_enabled: false  # OrbStack supplies the engine on this host. This switch selects the Colima stack.
+gui_apps_extra_casks:
+  - orbstack  # Run Linux VMs and Docker workloads on Apple Silicon.
+  - tailscale-app  # Reach the mini over its private tailnet when away from the LAN.
+gui_install_onepassword: true  # Desktop vault and optional SSH agent for interactive sessions.
+macos_defaults:
+  - {domain: NSGlobalDomain, key: AppleShowAllExtensions, type: bool, value: true}
+  - {domain: com.apple.finder, key: ShowPathbar, type: bool, value: true}

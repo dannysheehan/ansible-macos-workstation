@@ -1,0 +1,50 @@
+---
+- name: Require a supported Mac and a normal workstation user
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] == 'Darwin'
+      - ansible_facts['distribution_version'] is version('13', '>=')
+      - ansible_facts['architecture'] in ['x86_64', 'arm64', 'aarch64']
+      - ansible_facts['user_uid'] | int != 0
+      - homebrew_package_state in ['present', 'latest']
+    fail_msg: Run against macOS 13 or newer as the workstation user, without global sudo.
+
+- name: Detect execution through Rosetta
+  ansible.builtin.command: /usr/sbin/sysctl -in sysctl.proc_translated
+  register: workstation_rosetta
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Require native architecture
+  ansible.builtin.assert:
+    that: workstation_rosetta.stdout | trim != '1'
+    fail_msg: Use a native Apple Silicon Python interpreter rather than Rosetta.
+
+- name: Check Apple Command Line Tools
+  ansible.builtin.command: /usr/bin/xcode-select -p
+  register: workstation_developer_tools
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Check Homebrew executable
+  ansible.builtin.stat:
+    path: "{{ homebrew_binary }}"
+  register: workstation_brew_stat
+
+- name: Require Homebrew and developer tools before deployment
+  ansible.builtin.assert:
+    that:
+      - workstation_developer_tools.rc == 0
+      - workstation_brew_stat.stat.exists
+      - workstation_brew_stat.stat.executable | default(false)
+    fail_msg: Install Apple's Command Line Tools and native Homebrew as the workstation user first; see README.md.
+
+- name: Display selected configuration
+  ansible.builtin.debug:
+    msg:
+      compatibility: "{{ workstation_compatibility_enabled | bool }}"
+      devops_tools: "{{ cli_tools_enabled | bool }}"
+      gui_apps: "{{ workstation_install_gui_apps | bool }}"
+      containers: "{{ containers_enabled | bool }}"
