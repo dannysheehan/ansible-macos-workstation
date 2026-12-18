@@ -1,6 +1,10 @@
 ---
 name: Mac mini workstation
-"on": [push, pull_request, workflow_dispatch]
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -13,7 +17,9 @@ jobs:
       ARGS: -e @inventory/examples/desktop.yml
       UV_PYTHON: "3.13"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check native Apple Silicon and modern macOS
         run: |
           test "$(uname -m)" = arm64
@@ -22,6 +28,8 @@ jobs:
         run: |
           command -v uv || brew install uv
           make setup
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo "ANSIBLE_PYTHON_INTERPRETER=$PWD/.venv/bin/python" >> "$GITHUB_ENV"
       - name: Check shared manifests and package selection
         run: |
           make test
