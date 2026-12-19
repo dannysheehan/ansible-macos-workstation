@@ -3,5 +3,7 @@
   hosts: all
   become: false
   gather_facts: true
+  # Identity checks only need the account running the play.
+  gather_subset: ["!all", "!min", user]
   roles:
     - role: developer_identity

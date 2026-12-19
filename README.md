@@ -8,7 +8,7 @@ dotfiles deployment are optional. No personal GitHub account is required.
 ## Start here
 
 | Situation | Guide |
-|---|---|
+| --- | --- |
 | New Mac, running locally | Quick start below |
 | Work Mac without a Git checkout | [Transfer a tarball and run locally](docs/reference.md#bootstrap-a-work-macbook-from-a-tarball) |
 | Remote Mac | [Controller access and private inventory](docs/bootstrap.md) |

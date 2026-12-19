@@ -1,10 +1,53 @@
 ---
 name: Mac mini workstation
-"on": [push, pull_request, workflow_dispatch]
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 
 jobs:
+  native-tests:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      UV_PYTHON: "3.13"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check native Apple Silicon and modern macOS
+        run: |
+          test "$(uname -m)" = arm64
+          test "$(sw_vers -productVersion | cut -d. -f1)" -ge 15
+      - name: Prepare the controller
+        run: |
+          # Ansible resolves the runner hostname on each platform fact lookup.
+          # Keep that lookup local on this disposable VM.
+          printf '127.0.0.1 %s\n' "$(hostname)" | sudo tee -a /etc/hosts >/dev/null
+          command -v uv || brew install uv
+          make setup
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo "ANSIBLE_PYTHON_INTERPRETER=$PWD/.venv/bin/python" >> "$GITHUB_ENV"
+      - name: Check shared manifests and package selection
+        timeout-minutes: 5
+        run: make test
+      - name: Check identity in a temporary home
+        timeout-minutes: 5
+        run: python3 tests/identity.py
+      - name: Test AI role with fixture executables
+        timeout-minutes: 22
+        env:
+          # Reuse only this disposable runner's platform facts across the ten invocations.
+          ANSIBLE_GATHERING: smart
+          ANSIBLE_CACHE_PLUGIN: jsonfile
+          ANSIBLE_CACHE_PLUGIN_CONNECTION: ${{ runner.temp }}/ai-fixture-facts
+        run: |
+          mkdir -m 700 "$ANSIBLE_CACHE_PLUGIN_CONNECTION"
+          python3 roles/ai_tools/tests/smoke.py
+
   provision:
     runs-on: macos-latest
     timeout-minutes: 60
@@ -13,20 +56,22 @@ jobs:
       ARGS: -e @inventory/examples/desktop.yml
       UV_PYTHON: "3.13"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check native Apple Silicon and modern macOS
         run: |
           test "$(uname -m)" = arm64
           test "$(sw_vers -productVersion | cut -d. -f1)" -ge 15
       - name: Prepare the controller
         run: |
+          # Ansible resolves the runner hostname on each platform fact lookup.
+          # Keep that lookup local on this disposable VM.
+          printf '127.0.0.1 %s\n' "$(hostname)" | sudo tee -a /etc/hosts >/dev/null
           command -v uv || brew install uv
           make setup
-      - name: Check shared manifests and package selection
-        run: |
-          make test
-          python3 tests/identity.py
-          python3 roles/ai_tools/tests/smoke.py
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          echo "ANSIBLE_PYTHON_INTERPRETER=$PWD/.venv/bin/python" >> "$GITHUB_ENV"
       - name: Exercise local installation and shell integrations
         run: |
           ./scripts/bootstrap-local.sh
