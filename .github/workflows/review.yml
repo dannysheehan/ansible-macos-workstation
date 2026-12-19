@@ -42,6 +42,9 @@ jobs:
           ansible-playbook -i inventory/examples/remote.ini --syntax-check playbook.yaml
           ansible-playbook -i inventory/examples/remote.ini --syntax-check developer-identity.yml
           python tests/identity.py
+          python tests/cluster-clients.py
+          ansible-playbook -i localhost, -c local tests/cluster-selection.yml
+          ansible-playbook -i inventory/examples/remote.ini --syntax-check cluster-tools.yml
           python roles/ai_tools/tests/test_maintenance.py
           python roles/ai_tools/tests/smoke.py
           make test

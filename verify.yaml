@@ -31,7 +31,7 @@
       vars:
         selected_formulae: >-
           {{ (cli_tools_packages if cli_tools_enabled | bool else [])
-             + (kubernetes_tools_packages if kubernetes_tools_enabled | bool else []) + media_packages }}
+             + cluster_formulae + media_packages }}
       check_mode: true
       register: workstation_formula_check
       failed_when: workstation_formula_check is failed or workstation_formula_check is changed
@@ -42,7 +42,7 @@
         argv: ["{{ homebrew_prefix }}/bin/helm", diff, version]
       changed_when: false
       check_mode: false
-      when: kubernetes_tools_enabled | bool
+      when: "'helm-diff' in cluster_requested"
 
     - name: Verify the 1Password CLI
       ansible.builtin.command:

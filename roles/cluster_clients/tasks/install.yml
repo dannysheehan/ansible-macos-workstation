@@ -1,0 +1,40 @@
+---
+- name: Require a native Mac user
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.system == 'Darwin'
+      - ansible_facts.architecture in ['arm64', 'aarch64', 'x86_64']
+      - ansible_facts.user_uid | int != 0
+
+- name: Install selected Homebrew clients
+  community.general.homebrew:
+    name: "{{ cluster_formulae }}"
+    path: "{{ homebrew_prefix }}/bin"
+    state: "{{ 'latest' if cluster_tools_upgrade | bool else homebrew_package_state }}"
+    force_formula: true
+  when: cluster_formulae | length > 0
+
+- name: Check Helm Diff availability
+  ansible.builtin.command:
+    argv: ["{{ homebrew_prefix }}/bin/helm", diff, version]
+  register: cluster_clients_helm_diff
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: "'helm-diff' in cluster_requested"
+
+- name: Install the signed Helm Diff plugin
+  ansible.builtin.script: "{{ playbook_dir }}/scripts/install-helm-diff.sh"
+  when: "'helm-diff' in cluster_requested and cluster_clients_helm_diff.rc != 0"
+  changed_when: true
+
+- name: Install the verified Rollouts plugin in the user bin directory
+  ansible.builtin.script:
+    cmd: "install.py {{ cluster_clients_action }} {{ 'upgrade' if cluster_tools_upgrade | bool else 'present' }}"
+    executable: "{{ ansible_facts.python.executable }}"
+  environment:
+    CLUSTER_ASSETS: "{{ {'kubectl-argo-rollouts': cluster_clients_rollouts_assets['amd64' if ansible_facts.architecture == 'x86_64' else 'arm64']} | to_json }}"
+  check_mode: false
+  register: cluster_clients_install
+  changed_when: cluster_clients_install.rc == 0 and (cluster_clients_install.stdout | from_json).changed | length > 0
+  when: "'kubectl-argo-rollouts' in cluster_requested"

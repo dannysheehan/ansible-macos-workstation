@@ -67,6 +67,7 @@ kubernetes_tools_packages:
   - helm  # Install and upgrade chart releases. The role adds Helm Diff to preview changes.
   - k9s  # Browse workloads, events and logs in an interactive terminal.
   - kubectx  # Switch clusters with kubectx and namespaces with kubens.
+  - kustomize  # Render overlays before reconciliation.
   - stern  # Follow logs across multiple pods during a rollout.
   - kubeconform  # Validate manifest schemas before sending changes to a cluster.
 
@@ -110,3 +111,34 @@ chezmoi_source_dir: ""
 # Optional macOS preferences, applied for the logged-in workstation user.
 # Example: [{domain: NSGlobalDomain, key: AppleShowAllExtensions, type: bool, value: true}]
 macos_defaults: []
+
+# Translate the existing Brewfile list unless a host selects CLI names directly.
+kubernetes_tools_selected: >-
+  {{ kubernetes_tools_packages | map('regex_replace', '^kubernetes-cli$', 'kubectl') | list
+     + (['helm-diff'] if 'helm' in kubernetes_tools_packages else []) }}
+cluster_formulae: >-
+  {{ (cluster_requested | reject('equalto', 'kubectl-argo-rollouts') | list)
+     | map('regex_replace', '^kubectl$', 'kubernetes-cli')
+     | map('regex_replace', '^kubens$', 'kubectx')
+     | map('regex_replace', '^helm-diff$', 'helm')
+     | map('regex_replace', '^flux$', 'fluxcd')
+     | map('regex_replace', '^cilium$', 'cilium-cli') | unique | list }}
+
+# Clients only. No controllers, logins, credentials or cluster changes.
+gitops_tools_enabled: false
+gitops_tools_selected: [flux, argocd, sops, age]  # Reconciliation clients and encrypted Git configuration.
+cilium_tools_enabled: false
+cilium_tools_selected: [cilium, hubble]  # CNI diagnostics and flow visibility.
+argo_rollouts_enabled: false  # Also needs kubectl to invoke the plugin.
+argo_workflows_enabled: false  # The argo executable is separate from argocd.
+cluster_tools_upgrade: false
+# A group tag narrows the enabled selection. Unrelated playbook tags retain the default selection.
+cluster_group_tags: "{{ ansible_run_tags | intersect(['kubernetes', 'gitops', 'cilium', 'argo']) }}"
+cluster_enabled_groups: >-
+  {{ (cluster_group_tags or ['kubernetes', 'gitops', 'cilium', 'argo']) | difference(ansible_skip_tags) }}
+cluster_requested: >-
+  {{ ((kubernetes_tools_selected if kubernetes_tools_enabled | bool and 'kubernetes' in cluster_enabled_groups else [])
+      + (gitops_tools_selected if gitops_tools_enabled | bool and 'gitops' in cluster_enabled_groups else [])
+      + (cilium_tools_selected if cilium_tools_enabled | bool and 'cilium' in cluster_enabled_groups else [])
+      + (['kubectl', 'kubectl-argo-rollouts'] if argo_rollouts_enabled | bool and 'argo' in cluster_enabled_groups else [])
+      + (['argo'] if argo_workflows_enabled | bool and 'argo' in cluster_enabled_groups else [])) | unique | list }}
