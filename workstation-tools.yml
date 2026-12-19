@@ -1,0 +1,14 @@
+---
+- name: Manage optional workstation tools
+  hosts: all
+  become: false
+  gather_subset: ["!all", "!min", platform, distribution, python, user]
+  environment: "{{ workstation_command_environment }}"
+  roles:
+    - role: workstation_tools
+  tasks:
+    - name: Install the same Socket aliases as the full play
+      ansible.builtin.include_role:
+        name: base
+        tasks_from: socket-firewall.yml
+      when: socket_firewall_enabled | bool

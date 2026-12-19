@@ -1,5 +1,7 @@
 # macOS DevOps Workstations
 
+See [optional CLI, Git, security, IaC, networking and container tools](docs/workstation-tools.md) for per-host profiles, prerequisites and upgrades.
+
 Provision a Mac locally or over SSH with Ansible and Homebrew. The baseline
 installs Git tooling, Zsh plugins, Neovim, chezmoi and terminal utilities.
 Desktop apps, cloud tools, Kubernetes, containers, macOS preferences and

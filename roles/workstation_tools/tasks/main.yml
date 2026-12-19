@@ -1,0 +1,59 @@
+---
+- name: Reject misspelled profiles before making changes
+  ansible.builtin.assert:
+    that:
+      - workstation_tools_groups is sequence and workstation_tools_groups is not string and workstation_tools_groups is not mapping
+      - workstation_tools_groups | difference(workstation_tools_catalog.keys() | list) | length == 0
+      - ansible_facts.user_uid | int != 0
+
+- name: Show selected native packages
+  ansible.builtin.debug:
+    var: workstation_tools_packages
+
+- name: Require macOS
+  ansible.builtin.assert:
+    that: ansible_facts.system == 'Darwin'
+
+- name: Install native command-line formulae
+  community.general.homebrew:
+    name: "{{ workstation_tools_packages }}"
+    path: "{{ homebrew_prefix }}/bin"
+    state: "{{ 'latest' if workstation_tools_upgrade | bool else 'present' }}"
+    force_formula: true
+  when: workstation_tools_packages | length > 0
+
+- name: Configure vendor IaC packages
+  when: "'iac' in workstation_tools_groups"
+  block:
+    - name: Read Homebrew trust state for standalone runs
+      ansible.builtin.include_role:
+        name: homebrew
+      when: homebrew_trust_supported is not defined
+
+    - name: Reuse the existing formula trust checks for HashiCorp
+      ansible.builtin.include_role:
+        name: cli-tools
+      vars:
+        cli_tools_taps: [hashicorp/tap]
+        cli_tools_packages: [hashicorp/tap/terraform, hashicorp/tap/vault, hashicorp/tap/packer]
+        homebrew_package_state: "{{ 'latest' if workstation_tools_upgrade | bool else 'present' }}"
+
+    - name: Add the upstream TFLint cask tap
+      community.general.homebrew_tap:
+        name: terraform-linters/tap
+        path: "{{ homebrew_prefix }}/bin"
+      register: workstation_tools_tap
+
+    - name: Trust only the selected upstream cask on Homebrew versions with trust support
+      ansible.builtin.command:
+        argv: ["{{ homebrew_binary }}", trust, --cask, terraform-linters/tap/tflint]
+      changed_when: true
+      register: workstation_tools_trust
+      when: homebrew_trust_supported and 'terraform-linters/tap/tflint' not in homebrew_trust_state.casks | default([])
+
+    - name: Install the upstream TFLint cask
+      community.general.homebrew_cask:
+        name: terraform-linters/tap/tflint
+        path: "{{ homebrew_prefix }}/bin"
+        state: "{{ 'latest' if workstation_tools_upgrade | bool else 'present' }}"
+      when: not ansible_check_mode or not (workstation_tools_tap.changed or workstation_tools_trust is not skipped)
