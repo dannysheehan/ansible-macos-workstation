@@ -1,0 +1,8 @@
+---
+workstation_tools_catalog:
+  cli: [jq, yq, ripgrep, fd, bat, btop, tmux, direnv, just, dust, xh, tealdeer, shellcheck, shfmt]
+  git: [git-delta, lazygit]
+  security: [pre-commit, cosign, trivy, gitleaks, syft]
+  iac: [opentofu, terraform-docs, terragrunt, ansible-lint, yamllint]
+  network: [bind, mtr, tcpdump, iperf3, socat, netcat, whois, openssl@3, doggo, gping, grpcurl]
+  containers: [lazydocker, dive, skopeo, crane, hadolint]

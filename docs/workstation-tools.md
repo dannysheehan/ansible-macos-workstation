@@ -1,0 +1,52 @@
+# Optional workstation tools
+
+After the base play, choose groups in the target's ignored
+`inventory/private/host_vars/localhost.yml` (use the inventory hostname for SSH).
+All groups default to off. Select just `[git]` for example, or use this full profile.
+
+```yaml
+workstation_tools_groups: [cli, git, security, iac, network, containers]
+socket_firewall_enabled: true
+ai_tools_enabled: true
+ai_tools_selected: [opencode, claude, agy, copilot, grok, hermes]
+```
+
+| Group | What it adds |
+| --- | --- |
+| `cli` | Query JSON and YAML with jq and Mike Farah yq. Search with ripgrep and fd, preview with bat, inspect resources with btop and dust. Use tmux for persistent sessions, direnv for project environments, just for tasks, xh for HTTP, tealdeer for `tldr`, ShellCheck and shfmt for scripts. |
+| `git` | Inspect changes with delta and stage hunks in lazygit. Git settings stay in your dotfiles. |
+| `security` | Scan for secrets with Gitleaks, assess images with Trivy, generate SBOMs with Syft and verify signatures with Cosign. Install pre-commit hooks separately in trusted repositories. |
+| `iac` | Plan with Terraform or OpenTofu, orchestrate with Terragrunt, check modules with TFLint, generate documentation with terraform-docs, build images with Packer and use Vault. Check playbooks with ansible-lint and yamllint. |
+| `network` | Diagnose DNS with dig and doggo, paths with mtr and gping, throughput with iperf3 and traffic with tcpdump. Includes socat, netcat, whois, OpenSSL and grpcurl. |
+| `containers` | Inspect running workloads with lazydocker, layers with Dive and registry images with Skopeo and Crane. Check Dockerfiles with Hadolint. No runtime is installed by this group. |
+
+```sh
+export TARGET=inventory/private/local.ini
+make extras-check
+make extras-install
+make extras-check
+```
+
+The full play also honors the groups. To update the selected tools explicitly,
+preview with `make extras-upgrade ARGS=--check` and run `make extras-upgrade`.
+Removing a group stops managing it and leaves installed programs in place.
+Review project files before enabling direnv or hooks.
+
+Socket is a separate opt-in. Source `~/.config/socket/aliases.zsh` from interactive
+zsh if your dotfiles do not already do so. Check `alias npm uv` in a new terminal.
+The aliases cover cargo, pip, pip3, uv, npm and npx. They do not intercept direct
+binary calls, scripts or other shells. Remove the source hook to stop using them.
+
+AI tools have their own lifecycle. Set `AI_INVENTORY="$TARGET"` in the environment
+with `export AI_INVENTORY="$TARGET"`, then use `make ai-check`, `make ai-install`
+and `make ai-verify`. Sign in interactively. The installer leaves the Hermes
+gateway service disabled on fresh installs. Use `make ai-outdated` for update review.
+
+## macOS
+
+Install Homebrew and Command Line Tools first. The IaC group uses the HashiCorp
+tap for Terraform, Vault and Packer and the upstream terraform-linters tap for
+the TFLint cask. Review vendor trust prompts. Other tools use Homebrew formulae.
+Check `brew info` for keg-only tools such as OpenSSL if the system version
+wins on PATH. Extras are independent of the local Brewfile bootstrap and leave
+your OrbStack or Colima selection intact. Availability depends on macOS version.

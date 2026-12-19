@@ -18,6 +18,10 @@
     - role: cli-tools
       tags: [cli-tools, tools]
       when: cli_tools_enabled | bool
+    - role: workstation_tools
+      tags: [extras]
+      when: workstation_tools_groups | length > 0
+
     - role: cluster_clients
       tags: [kubernetes, gitops, cilium, argo, cluster-tools, tools, cli-tools]
       when: cluster_requested | length > 0
