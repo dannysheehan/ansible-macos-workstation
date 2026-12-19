@@ -55,3 +55,9 @@ Upgrading an older checkout? Back up `inventory/mac-mini` and custom
 or [compatibility desktop](inventory/examples/compat-desktop.yml) as a starting
 point for `inventory/private/host_vars/HOST.yml`. Run `make syntax`, `make lint`
 and `make test` for offline development checks after setup.
+
+## Optional Kubernetes and GitOps clients
+
+Follow the [client guide](docs/cluster-tools.md) to choose Kubernetes tools,
+Argo CD, Flux, SOPS, age, Cilium, Hubble, Rollouts and Workflows.
+Use `make cluster-check` before `make cluster-install` with your chosen TARGET.

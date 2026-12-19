@@ -158,7 +158,7 @@ prerequisites. Tags do not enable a feature whose flag is false.
 | `base_configure_shell` | Allow fallback initialization for unmanaged shell files |
 | `base_uv_tools_to_install` | Python CLI apps installed with `uv tool install` |
 | `cli_tools_enabled` | Terraform, Vault, jq, yq and Trivy |
-| `kubernetes_tools_enabled` | kubectl, Helm, Helm Diff, k9s, kubectx/kubens, Stern and kubeconform. Defaults to `cli_tools_enabled` and can be selected independently with the `kubernetes` tag. |
+| `kubernetes_tools_enabled` | kubectl, Helm, Helm Diff, k9s, kubectx/kubens, Kustomize, Stern and kubeconform. Defaults to `cli_tools_enabled` and can be selected independently with the `kubernetes` tag. |
 | `onepassword_cli_enabled` | Install the CLI independently. Defaults to enabled when both DevOps tools and `onepassword_enabled` are selected. |
 | `gui_install_onepassword` | Install the desktop app with the GUI role. Defaults to `onepassword_enabled`. |
 | `gui_install_knockknock` | Opt in to the on-demand persistence scanner on a GUI host. Defaults to false. See the [mini audit workflow](mac-mini.md#optional-persistence-audit). |

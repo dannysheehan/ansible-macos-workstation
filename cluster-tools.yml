@@ -1,0 +1,9 @@
+---
+- name: Manage workstation clients without provisioning the workstation
+  hosts: all
+  become: false
+  gather_subset: ["!all", "!min", platform, python, user]
+  environment: "{{ workstation_command_environment }}"
+  roles:
+    - role: cluster_clients
+      tags: [kubernetes, gitops, cilium, argo, cluster-tools]

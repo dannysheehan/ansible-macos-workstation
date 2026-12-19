@@ -97,3 +97,13 @@ identity-key: ## Interactively prepare a GitHub key on this machine
 
 identity-check: require-target ## Inspect public fingerprint and Git configuration (TARGET=path)
 	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" developer-identity.yml $(ARGS)
+
+.PHONY: cluster-check cluster-install cluster-upgrade
+cluster-check: require-target ## Preview the selected Kubernetes, GitOps and Cilium clients
+	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" cluster-tools.yml --check $(ARGS)
+
+cluster-install: require-target ## Install the selected clients without changing clusters
+	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" cluster-tools.yml $(ARGS)
+
+cluster-upgrade: require-target ## Refresh selected managed clients to the reviewed versions
+	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" cluster-tools.yml $(ARGS) -e cluster_tools_upgrade=true

@@ -18,9 +18,10 @@
     - role: cli-tools
       tags: [cli-tools, tools]
       when: cli_tools_enabled | bool
-    - role: kubernetes-tools
-      tags: [kubernetes, cli-tools, tools]
-      when: kubernetes_tools_enabled | bool
+    - role: cluster_clients
+      tags: [kubernetes, gitops, cilium, argo, cluster-tools, tools, cli-tools]
+      when: cluster_requested | length > 0
+
     - role: gui-applications
       tags: [gui, desktop]
       when: workstation_install_gui_apps | bool

@@ -1,0 +1,8 @@
+---
+cluster_clients_rollouts_assets:
+  amd64:
+    url: https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/kubectl-argo-rollouts-darwin-amd64
+    sha256: "b3ae6b20e854c74c4f28c36f50c749641e1cf8251a72fb643565b01df2170f4d"
+  arm64:
+    url: https://github.com/argoproj/argo-rollouts/releases/download/v1.11.0/kubectl-argo-rollouts-darwin-arm64
+    sha256: "2236936c9ea0fd2137eb904c97ad6756815b25b6f6c13244935fd04179f86df6"
