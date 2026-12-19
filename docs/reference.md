@@ -66,6 +66,7 @@ To stop using Socket, disable the host flag, remove `~/.config/socket/aliases.zs
 ## Prerequisites
 
 The controller can be Linux or macOS. It needs Python 3.12 or newer and `uv`.
+Python 3.12 uses ansible-core 2.20. Python 3.13 and newer use ansible-core 2.22, which requires at least Python 3.13 on the controller.
 Ruby checks compatibility definitions in `make lint` and validates the generated Brewfile in `make test`.
 
 The target needs macOS 13 or newer, Apple's Command Line Tools, native Homebrew,

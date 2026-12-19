@@ -1,3 +1,4 @@
-ansible-core>=2.20,<2.21
-ansible-lint>=26,<27
-yamllint>=1.35,<2
+ansible-core>=2.20,<2.21 ; python_version < "3.13"
+ansible-core>=2.22.1,<2.23 ; python_version >= "3.13"
+ansible-lint>=26.11.1,<27
+yamllint>=1.38.0,<2
