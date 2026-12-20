@@ -45,6 +45,7 @@ lint: ## Run Ansible lint, YAML lint and compatibility Ruby syntax checks
 	@for file in roles/homebrew/files/compat-tap/Formula/*.rb roles/homebrew/files/compat-tap/Casks/*.rb; do ruby -c "$$file" || exit; done
 
 test: ## Check the Brewfile and run offline package-selection tests
+	$(ANSIBLE_BIN)/python -B roles/omlx/tests/test_configure.py
 	ruby scripts/generate-brewfile.rb --check
 	$(ANSIBLE_BIN)/ansible-playbook -i localhost, -c local tests/package-selection.yml
 
@@ -117,3 +118,13 @@ extras-install: require-target ## Install selected workstation groups
 
 extras-upgrade: require-target ## Refresh only selected workstation groups
 	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" workstation-tools.yml $(ARGS) -e workstation_tools_upgrade=true
+
+.PHONY: omlx-check omlx-apply omlx-verify
+omlx-check: require-target ## Preview native oMLX setup
+	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" omlx.yml --check $(ARGS)
+
+omlx-apply: require-target ## Install or reconcile native oMLX
+	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" omlx.yml $(ARGS)
+
+omlx-verify: require-target ## Check native oMLX without changes
+	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" omlx.yml --check -e omlx_verify_only=true $(ARGS)

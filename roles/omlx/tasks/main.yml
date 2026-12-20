@@ -1,0 +1,66 @@
+---
+- name: Require an opted-in Apple Silicon Mac
+  ansible.builtin.assert:
+    that:
+      - omlx_enabled | bool
+      - omlx_memory_guard_tier in ["safe", "balanced", "aggressive"]
+      - ansible_facts.system == 'Darwin'
+      - ansible_facts.architecture == 'arm64'
+      - ansible_facts.distribution_major_version in ['15', '26', '27']
+
+- name: Inspect the application
+  ansible.builtin.stat:
+    path: /Applications/oMLX.app
+  register: omlx_app
+
+- name: Require an installed application for verification
+  ansible.builtin.assert:
+    that: omlx_app.stat.exists
+  when: omlx_verify_only | bool
+
+- name: Report pending installation
+  ansible.builtin.debug:
+    msg: Would install the signed oMLX app. Launch it manually to complete setup.
+  changed_when: true
+  when: ansible_check_mode and not omlx_app.stat.exists
+
+- name: Install the native app once
+  ansible.builtin.include_tasks: install.yml
+  when: not ansible_check_mode and not omlx_app.stat.exists
+
+- name: Verify installed application and developer identity
+  ansible.builtin.command:
+    argv: [/usr/bin/codesign, --verify, --strict, --deep, -R, "{{ omlx_signature }}", /Applications/oMLX.app]
+  check_mode: false
+  changed_when: false
+  when: omlx_app.stat.exists or not ansible_check_mode
+
+- name: Inspect first-run setup without reading credentials
+  ansible.builtin.stat:
+    path: "{{ ansible_facts.user_dir }}/.omlx/settings.json"
+    get_checksum: false
+    get_mime: false
+  register: omlx_settings
+
+- name: Explain first launch
+  ansible.builtin.debug:
+    msg: Launch oMLX locally, set a strong admin key and start the server on loopback before configuring.
+  when: not omlx_settings.stat.exists
+
+- name: Require onboarding before checking server policy
+  ansible.builtin.assert:
+    that: omlx_settings.stat.exists
+  when: omlx_verify_only | bool and omlx_configure | bool
+
+- name: Select policy operation before running the read-only preview
+  ansible.builtin.set_fact:
+    omlx_operation: "{{ 'verify' if omlx_verify_only | bool else ('check' if ansible_check_mode else 'apply') }}"
+
+- name: Manage settings locally without transferring secrets
+  ansible.builtin.script:
+    cmd: configure.py {{ omlx_operation }} {{ omlx_memory_guard_tier }}
+    executable: /usr/bin/python3
+  check_mode: false
+  register: omlx_policy
+  changed_when: "'Pending ' in omlx_policy.stdout"
+  when: omlx_app.stat.exists and omlx_configure | bool and omlx_settings.stat.exists

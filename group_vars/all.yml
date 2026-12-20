@@ -5,6 +5,7 @@ cli_tools_enabled: false
 kubernetes_tools_enabled: "{{ cli_tools_enabled }}"
 workstation_install_gui_apps: false
 gui_install_knockknock: false  # On-demand audit of software that starts automatically on this Mac.
+gui_install_codexbar: false  # Optional menu bar quota monitor. Configure providers interactively.
 containers_enabled: false
 onepassword_enabled: true
 onepassword_cli_enabled: "{{ (cli_tools_enabled | bool) and (onepassword_enabled | bool) }}"
@@ -83,6 +84,7 @@ gui_apps_cask_packages: "{{ gui_apps_shared_casks + (gui_apps_extra_casks | defa
 gui_selected_casks: >-
   {{ (gui_apps_cask_packages
       + (['1password'] if gui_install_onepassword | default(onepassword_enabled) | bool else [])
+      + (['codexbar'] if gui_install_codexbar | bool else [])
       + (['knockknock'] if gui_install_knockknock | bool else [])) | unique | list }}
 gui_apps_shared_casks:
   - brave-browser  # Primary browser for web apps and infrastructure consoles.
@@ -142,3 +144,7 @@ cluster_requested: >-
       + (cilium_tools_selected if cilium_tools_enabled | bool and 'cilium' in cluster_enabled_groups else [])
       + (['kubectl', 'kubectl-argo-rollouts'] if argo_rollouts_enabled | bool and 'argo' in cluster_enabled_groups else [])
       + (['argo'] if argo_workflows_enabled | bool and 'argo' in cluster_enabled_groups else [])) | unique | list }}
+
+# Select utilities separately so work hosts never scan sessions by default.
+ai_utilities_enabled: false
+ai_utilities_selected: []
