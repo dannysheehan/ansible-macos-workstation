@@ -63,3 +63,9 @@ and `make test` for offline development checks after setup.
 Follow the [client guide](docs/cluster-tools.md) to choose Kubernetes tools,
 Argo CD, Flux, SOPS, age, Cilium, Hubble, Rollouts and Workflows.
 Use `make cluster-check` before `make cluster-install` with your chosen TARGET.
+
+### Local inference on Apple Silicon
+
+The optional [oMLX role](roles/omlx/README.md) installs the native app and can
+manage a loopback-only server. It leaves model downloads and client credentials
+to the owner. Existing AI clients keep their normal providers.

@@ -50,3 +50,15 @@ the TFLint cask. Review vendor trust prompts. Other tools use Homebrew formulae.
 Check `brew info` for keg-only tools such as OpenSSL if the system version
 wins on PATH. Extras are independent of the local Brewfile bootstrap and leave
 your OrbStack or Colima selection intact. Availability depends on macOS version.
+
+## Optional AI utilities
+
+For [Pi, ccusage and ah](../roles/ai_tools/README.md#pi-local-usage-reports-and-session-search),
+use the separate AI commands above. Keep session search opt-in on personal
+hosts and check workplace policy before installing log readers.
+
+For the [CodexBar](https://github.com/steipete/CodexBar) menu bar application,
+enable both `workstation_install_gui_apps: true` and `gui_install_codexbar: true`
+on a supported Mac. The desktop role installs the cask. Launch it manually,
+select only the providers you use and review any credential or browser access
+requests. Installation grants no provider access through Ansible.

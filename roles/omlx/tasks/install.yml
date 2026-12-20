@@ -1,0 +1,44 @@
+---
+- name: Allocate a private staging directory
+  ansible.builtin.tempfile:
+    state: directory
+  register: omlx_stage
+
+- name: Install from the reviewed release
+  vars:
+    omlx_variant: "{{ 'macos15-sequoia' if ansible_facts.distribution_major_version == '15' else 'macos26-27' }}"
+    omlx_mount: "{{ omlx_stage.path }}/image"
+  block:
+    - name: Verify the downloaded image against the pinned digest
+      ansible.builtin.get_url:
+        url: "https://github.com/jundot/omlx/releases/download/v0.8.7/oMLX-0.8.7-{{ omlx_variant }}.dmg"
+        checksum: "sha256:{{ omlx_images[omlx_variant] }}"
+        dest: "{{ omlx_stage.path }}/app.dmg"
+        mode: "0600"
+
+    - name: Mount the release read-only
+      ansible.builtin.command:
+        argv: [/usr/bin/hdiutil, attach, -readonly, -nobrowse, -mountpoint, "{{ omlx_mount }}", "{{ omlx_stage.path }}/app.dmg"]
+      register: omlx_attach
+      changed_when: true
+
+    - name: Verify the publisher before copying
+      ansible.builtin.command:
+        argv: [/usr/bin/codesign, --verify, --strict, --deep, -R, "{{ omlx_signature }}", "{{ omlx_mount }}/oMLX.app"]
+      changed_when: false
+
+    - name: Copy the verified bundle
+      ansible.builtin.command:
+        argv: [/usr/bin/ditto, "{{ omlx_mount }}/oMLX.app", /Applications/oMLX.app]
+        creates: /Applications/oMLX.app
+  always:
+    - name: Detach the release
+      ansible.builtin.command:
+        argv: [/usr/bin/hdiutil, detach, "{{ omlx_mount }}"]
+      changed_when: true
+      when: omlx_attach is defined and omlx_attach is succeeded
+
+    - name: Remove staging files
+      ansible.builtin.file:
+        path: "{{ omlx_stage.path }}"
+        state: absent
