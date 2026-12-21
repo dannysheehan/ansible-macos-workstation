@@ -47,6 +47,7 @@ use `INVENTORY` and default to the `macos` SSH alias. Never run Homebrew as root
 
 ## Customize and maintain
 
+- [Personal and work Git identities](docs/bootstrap.md#5-choose-a-git-author-and-optional-signing-key) covers email privacy, signing keys and a disposable verification test.
 - [Bootstrap sequence](docs/bootstrap.md) covers separate keys for SSH access and GitHub, author identity, commit signing and your own chezmoi source.
 - [Configuration reference](docs/reference.md) covers feature flags, updates, Socket Firewall and the optional bundled dotfiles example.
 - [AI tools](roles/ai_tools/README.md) documents `make ai-check AI_INVENTORY="$TARGET"` and explicit upgrades.
