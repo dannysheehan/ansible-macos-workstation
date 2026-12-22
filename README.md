@@ -15,6 +15,7 @@ dotfiles deployment are optional. No personal GitHub account is required.
 | Work Mac without a Git checkout | [Transfer a tarball and run locally](docs/reference.md#bootstrap-a-work-macbook-from-a-tarball) |
 | Remote Mac | [Controller access and private inventory](docs/bootstrap.md) |
 | Apple Silicon desktop example | [Mac mini checklist](docs/mac-mini.md) |
+| Remote desktop, Tailscale or OrbStack | [Troubleshooting](docs/troubleshooting.md) |
 | Intel or older macOS | [Compatibility and limitations](docs/reference.md#intel-and-older-macos-compatibility) |
 
 ## Local quick start
