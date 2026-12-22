@@ -20,38 +20,102 @@ dotfiles deployment are optional. No personal GitHub account is required.
 
 ## Local quick start
 
-Use a normal user on macOS 13 or newer with Command Line Tools and native
-[Homebrew](https://brew.sh/). Run `xcode-select --install` if needed.
-Read [prerequisites](docs/reference.md#prerequisites) for controller Python,
-package installers and sudo. From the repository root run the following.
+**Upgrading an existing checkout?** Make defaults to the computer running
+the command. Previously `make apply` targeted the `macos` SSH alias. Check
+`make inventory` before applying. Use `TARGET=inventory/hosts` for the old SSH alias.
+
+On the Mac, sign in as the workstation user. Install Command Line Tools
+with `xcode-select --install` if needed and finish the
+[Homebrew setup](https://brew.sh/), including shell setup. Confirm
+`xcode-select -p` and `brew --prefix` work. Remote Login is optional.
 
 ```sh
+mkdir -p ~/PROJECTS
+git clone https://github.com/dannysheehan/ansible-macos-workstation.git ~/PROJECTS/ansible-macos-workstation
+cd ~/PROJECTS/ansible-macos-workstation
 ./scripts/bootstrap-local.sh --ansible
-export TARGET=inventory/local
-make target-ping
-make target-check
 ```
 
-Review the preview, including shell changes, before deploying.
+The script prepares uv, the Ansible environment and a local connection.
+For a Mac mini, review [the desktop profile](docs/mac-mini.md) before
+previewing. If migrating, copy your existing Mac settings into
+`inventory/host_vars/localhost.yml` in this checkout. Keep SSH addresses
+and controller-specific options out of this file.
+
+If you already cloned the project, skip the clone and run setup from
+the existing directory. Make uses the project virtual environment directly.
+No global Ansible installation or GitHub login is needed.
+
+### Preview and apply
 
 ```sh
-make target-apply
-make smoke INVENTORY="$TARGET"
-make target-check
+make inventory
+make doctor
+make plan
+make check
 ```
 
-For an SSH controller with Python 3.12+ and uv, run `make setup` instead of
-the local bootstrap. Copy [remote.ini](inventory/examples/remote.ini) to
-`inventory/private/remote.ini` and edit the address and user. Set `TARGET`
-to this file for the commands above. The original `make check` and `make apply`
-use `INVENTORY` and default to the `macos` SSH alias. Never run Homebrew as root.
+Expect only `localhost` for a local install. Review the package list and
+shell changes. For admin prompts such as the firewall or privileged casks,
+use `make apply ARGS=-K`. Run Homebrew as your regular user.
+
+```sh
+make apply
+make smoke
+make check
+```
+
+### Choose a persistent target
+
+The default inventory is `inventory/local`. Store local feature flags in
+`inventory/host_vars/localhost.yml`. For a different inventory, create a
+trusted, Git-ignored `Makefile.local` beside the Makefile with one line
+pointing at an existing inventory.
+
+```makefile
+TARGET := inventory/private/remote.ini
+```
+
+Ansible loads host variables beside the inventory, so a private inventory
+uses `inventory/private/host_vars/HOST.yml`. Use the inventory alias for HOST.
+Keep passwords out of both files. `Makefile.local` runs as Make code. A saved `TARGET :=` takes
+precedence over an exported TARGET. Use the command line for a one-off run.
+
+A command-line target overrides the saved selection. For a
+[remote workstation](docs/bootstrap.md#2-establish-ssh-access-from-the-controller),
+check the host before deploying.
+
+```sh
+make inventory TARGET=inventory/private/remote.ini
+make check TARGET=inventory/private/remote.ini
+```
+
+Use `make doctor` to confirm the selected inventory after reopening a terminal.
+AI, cluster and extras commands follow the same target. Remove old
+`TARGET`, `INVENTORY` and `AI_INVENTORY` exports when switching to this
+workflow. The older `make target-*` aliases and explicit inventory overrides
+still work. `make identity-key` always runs on the current computer.
+
+### After the first install
+
+Use a new terminal for Zsh. Keep your original session open until the new
+one works. If using your own dotfiles, set up GitHub SSH access, select
+the correct chezmoi profile, and review `chezmoi diff` before applying.
+Check `chezmoi verify` and your Git author in a real checkout.
+
+For optional assistants and Socket Firewall, set `ai_tools_enabled: true`
+and `socket_firewall_enabled: true` in the selected host file. Review
+the tool list first. A full apply installs the enabled tools. Use
+`make ai-verify` and check `alias uv npm` in a fresh Zsh terminal.
+If chezmoi owns your shell, include the Socket loader in its Zsh template.
+Upgrades are explicit. Preview them with `make ai-upgrade ARGS=--check`.
 
 ## Customize and maintain
 
 - [Personal and work Git identities](docs/bootstrap.md#5-choose-a-git-author-and-optional-signing-key) covers email privacy, signing keys and a disposable verification test.
 - [Bootstrap sequence](docs/bootstrap.md) covers separate keys for SSH access and GitHub, author identity, commit signing and your own chezmoi source.
 - [Configuration reference](docs/reference.md) covers feature flags, updates, Socket Firewall and the optional bundled dotfiles example.
-- [AI tools](roles/ai_tools/README.md) documents `make ai-check AI_INVENTORY="$TARGET"` and explicit upgrades.
+- [AI tools](roles/ai_tools/README.md) documents `make ai-check` and explicit upgrades.
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
 Upgrading an older checkout? Back up `inventory/mac-mini` and custom

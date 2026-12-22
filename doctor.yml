@@ -1,0 +1,59 @@
+---
+- name: Inspect the selected workstation without provisioning
+  hosts: all
+  gather_facts: true
+  become: false
+  tasks:
+    - name: Show selected host and feature flags
+      ansible.builtin.debug:
+        msg:
+          platform: "{{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }} ({{ ansible_facts.architecture }})"
+          connection: "{{ ansible_connection | default('ssh') }}"
+          controller_ansible: "{{ ansible_version.full }}"
+          inventory_host_file: >-
+            {{ 'present' if (inventory_dir ~ '/host_vars/' ~ inventory_hostname ~ '.yml') is file else 'absent' }}
+          gui: "{{ workstation_install_gui_apps | bool }}"
+          socket_enabled: "{{ socket_firewall_enabled | bool }}"
+          ai_enabled: "{{ ai_tools_enabled | default(false) | bool }}"
+          cluster_clients: "{{ cluster_requested }}"
+          omlx_enabled: "{{ omlx_enabled | default(false) | bool }}"
+
+    - name: Inspect executable paths
+      ansible.builtin.stat:
+        path: "{{ item.path }}"
+        follow: true
+        get_checksum: false
+        get_mime: false
+      loop:
+        - {name: Homebrew, path: "{{ homebrew_binary }}"}
+        - {name: chezmoi, path: "{{ homebrew_prefix }}/bin/chezmoi"}
+        - {name: OrbStack, path: "{{ homebrew_prefix }}/bin/orb"}
+        - {name: Socket, path: "{{ base_user_home }}/.local/bin/sfw"}
+      loop_control:
+        label: "{{ item.name }}"
+      register: doctor_tools
+
+    - name: Report executable availability
+      ansible.builtin.debug:
+        msg: "{{ 'available' if item.stat.executable | default(false) else 'missing' }}"
+      loop: "{{ doctor_tools.results }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+
+    - name: Read OrbStack status without starting machines
+      ansible.builtin.command: "{{ homebrew_prefix }}/bin/orb status"
+      register: doctor_orb
+      when: >-
+        doctor_tools.results | selectattr('item.name', 'equalto', 'OrbStack')
+        | map(attribute='stat.executable', default=false) | first | bool
+      check_mode: false
+      changed_when: false
+      failed_when: false
+      no_log: true
+
+    - name: Show OrbStack state only
+      ansible.builtin.debug:
+        msg: "{{ state if state in ['running', 'stopped'] else 'unknown' }}"
+      vars:
+        state: "{{ doctor_orb.stdout | default('') | trim | lower }}"
+      when: doctor_orb is not skipped

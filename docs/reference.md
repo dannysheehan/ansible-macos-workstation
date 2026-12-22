@@ -22,15 +22,15 @@ cd "$workdir/ansible-macos-workstation"
 
 The bootstrap checks for Command Line Tools and native Homebrew. If it asks you to finish either prerequisite, rerun the same command afterward. It then installs `uv` if needed, prepares the repository’s Ansible environment and tests the local connection. You decide when to apply.
 
-**Choose the work profile and deploy.** The local inventory uses the shared CLI baseline. To enable optional tools on this MacBook, create `host_vars/localhost.yml` in the extracted directory before previewing. For example, `kubernetes_tools_enabled: true` adds the Kubernetes tools. Keep that file when moving to a fresh archive if you want the same selections.
+**Choose the work profile and deploy.** The local inventory uses the shared CLI baseline. To enable optional tools on this MacBook, create `inventory/host_vars/localhost.yml` in the extracted directory before previewing. For example, `kubernetes_tools_enabled: true` adds the Kubernetes tools. Keep that file when moving to a fresh archive if you want the same selections.
 
 ```sh
-make check INVENTORY=inventory/local
-make apply INVENTORY=inventory/local
-make smoke INVENTORY=inventory/local
+make check TARGET=inventory/local
+make apply TARGET=inventory/local
+make smoke TARGET=inventory/local
 ```
 
-Keep the explicit inventory on each command because the Makefile defaults to the remote Mac. For a local chezmoi preview using the dotfiles included in this archive, run `chezmoi --source "$PWD" diff`. GitHub authentication is only needed if you choose a separate private GitHub source.
+Local execution is the default. For a local chezmoi preview using the dotfiles included in this archive, run `chezmoi --source "$PWD" diff`. GitHub authentication is only needed if you choose a separate private GitHub source.
 
 ## Socket Firewall for package downloads
 
@@ -39,7 +39,7 @@ The example desktop opts in through `socket_firewall_enabled: true`. The base ro
 On a work MacBook using public registries, choose Socket for both stages:
 
 1. Run `./scripts/bootstrap-local.sh --socket --ansible` in the extracted archive. This installs Socket before Make downloads the Python dependencies. Use `make setup SOCKET_FIREWALL=1` for subsequent controller setup runs.
-2. Set `socket_firewall_enabled: true` in `host_vars/localhost.yml` for the local playbook. Ansible then uses Socket for configured `uv tool install` tasks and enables the interactive aliases. Chezmoi loads the same alias file when managing zsh.
+2. Set `socket_firewall_enabled: true` in `inventory/host_vars/localhost.yml` for the local playbook. Ansible then uses Socket for configured `uv tool install` tasks and enables the interactive aliases. Chezmoi loads the same alias file when managing zsh.
 
 A separate Linux controller needs its own verified Linux binary at `~/.local/bin/sfw` to use `make setup SOCKET_FIREWALL=1`. The inventory flag applies to the target. Scripts and CI should invoke `sfw` explicitly because interactive aliases apply only to zsh sessions. Homebrew, Ansible Galaxy and builds inside containers have separate download paths.
 
@@ -88,10 +88,9 @@ Homebrew must not run as root.
 From this repository on the Linux workstation:
 
 ```sh
-export INVENTORY=inventory/private/remote.ini
 make setup
-make inventory
-make bootstrap
+make inventory TARGET=inventory/private/remote.ini
+make bootstrap TARGET=inventory/private/remote.ini
 ```
 
 `make setup` creates `.venv`, installs the controller dependencies and installs
@@ -104,6 +103,10 @@ user, port and identity. Host-key checking remains enabled. If Python discovery
 chooses the wrong interpreter, set `ansible_python_interpreter` for that host.
 
 ## Deployment workflow
+
+These Make commands use the saved inventory or localhost. For SSH append
+`TARGET=inventory/private/remote.ini` to each command. Raw Ansible commands
+ignore Make settings, so specify the inventory explicitly.
 
 ```sh
 make syntax
@@ -119,9 +122,9 @@ make smoke       # Verify installed commands, Neovim runtime and fzf behavior
 Ansible commands are:
 
 ```sh
-.venv/bin/ansible-playbook --check --diff playbook.yaml
-.venv/bin/ansible-playbook playbook.yaml
-.venv/bin/ansible-playbook verify.yaml
+.venv/bin/ansible-playbook -i inventory/local --check --diff playbook.yaml
+.venv/bin/ansible-playbook -i inventory/local playbook.yaml
+.venv/bin/ansible-playbook -i inventory/local verify.yaml
 ```
 
 For manual Ansible deployment on the Mac itself, follow [Bootstrap a work MacBook from a tarball](#bootstrap-a-work-macbook-from-a-tarball).

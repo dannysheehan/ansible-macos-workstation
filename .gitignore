@@ -26,3 +26,4 @@ __pycache__/
 id_ed25519*
 id_rsa*
 *.kubeconfig
+/Makefile.local

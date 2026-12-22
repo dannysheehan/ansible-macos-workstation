@@ -5,7 +5,7 @@
 Run `uname -m`, `brew --prefix` and `xcode-select -p` on the Mac as the
 target user. Compare the prefix with the inventory. Apple Silicon normally
 uses `/opt/homebrew` and Intel uses `/usr/local`. Check the selected host
-with `make ping` using the same `INVENTORY` as the deployment. See the
+with `make ping` using the same `TARGET` as the deployment. See the
 [Mac mini setup](mac-mini.md) for first login and installer prompts.
 
 ## Optional RustDesk remote desktop

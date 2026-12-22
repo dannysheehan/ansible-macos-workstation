@@ -1,0 +1,29 @@
+---
+- name: Review macOS package selection without provisioning
+  hosts: all
+  gather_facts: true
+  become: false
+  tasks:
+    - name: Require a Mac
+      ansible.builtin.assert:
+        that: ansible_facts.system == 'Darwin'
+
+    - name: Show requested packages and features
+      ansible.builtin.debug:
+        msg:
+          compatibility_mode: "{{ workstation_compatibility_enabled | bool }}"
+          core: "{{ base_cli_packages }}"
+          cli: "{{ cli_tools_packages if cli_tools_enabled | bool else [] }}"
+          media: "{{ media_packages }}"
+          desktop: "{{ gui_selected_casks if workstation_install_gui_apps | bool else [] }}"
+          desktop_formulae: "{{ gui_apps_formula_packages if workstation_install_gui_apps | bool else [] }}"
+          cluster_clients: "{{ cluster_requested }}"
+          extras: "{{ workstation_tools_groups | default([]) }}"
+          colima: "{{ containers_enabled | bool }}"
+          onepassword_cli: "{{ onepassword_cli_enabled | bool }}"
+          ai_assistants: "{{ ai_tools_enabled | default(false) | bool }}"
+          ai_utilities: "{{ ai_utilities_enabled | bool }}"
+          omlx: "{{ omlx_enabled | default(false) | bool }}"
+          dotfiles: "{{ chezmoi_apply_enabled | bool }}"
+          socket: "{{ socket_firewall_enabled | bool }}"
+          firewall: "{{ manage_macos_firewall | bool }}"

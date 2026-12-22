@@ -51,11 +51,11 @@ if [[ $ansible == true ]]; then
   fi
   cd "$repo_dir"
   UV_PYTHON="${UV_PYTHON:-3.13}" make setup
-  make bootstrap INVENTORY=inventory/local
+  make bootstrap TARGET=inventory/local
   echo 'Ready. From the extracted repository, run:'
-  echo '  make check INVENTORY=inventory/local'
-  echo '  make apply INVENTORY=inventory/local'
-  echo '  make smoke INVENTORY=inventory/local'
+  echo '  make check TARGET=inventory/local'
+  echo '  make apply TARGET=inventory/local'
+  echo '  make smoke TARGET=inventory/local'
   exit 0
 fi
 "$brew" bundle install --no-upgrade --file="$repo_dir/Brewfile"
