@@ -7,16 +7,16 @@ The MacBook runs Ansible against itself as your signed-in user. This path works 
 **On the source machine**, export the commit you want to deploy. `HEAD` includes committed files only, so commit any workstation changes you want in the archive first. Transfer the resulting file to the MacBook’s Downloads folder.
 
 ```sh
-git archive --format=tar.gz --prefix=macos-devops-workstations/ \
-  -o ../macos-devops-workstations.tar.gz HEAD
+git archive --format=tar.gz --prefix=ansible-macos-workstation/ \
+  -o ../ansible-macos-workstation.tar.gz HEAD
 ```
 
 **On the MacBook**, use a fresh extraction directory for each release. In Terminal:
 
 ```sh
 workdir=$(mktemp -d "$HOME/workstation-setup.XXXXXX")
-tar -xzf "$HOME/Downloads/macos-devops-workstations.tar.gz" -C "$workdir"
-cd "$workdir/macos-devops-workstations"
+tar -xzf "$HOME/Downloads/ansible-macos-workstation.tar.gz" -C "$workdir"
+cd "$workdir/ansible-macos-workstation"
 ./scripts/bootstrap-local.sh --ansible
 ```
 
@@ -246,7 +246,7 @@ to initialize the user's default chezmoi source. For example, with this repo
 checked out on the Mac and the desired revision present:
 
 ```sh
-args='-e chezmoi_apply_enabled=true -e chezmoi_source_dir=/absolute/path/to/macos-devops-workstations --tags dotfiles'
+args='-e chezmoi_apply_enabled=true -e chezmoi_source_dir=/absolute/path/to/ansible-macos-workstation --tags dotfiles'
 make check ARGS="$args"
 make apply ARGS="$args"
 ```
