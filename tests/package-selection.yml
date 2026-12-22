@@ -6,6 +6,16 @@
   vars_files:
     - ../group_vars/all.yml
   tasks:
+    - name: Keep remote desktop opt-in
+      ansible.builtin.assert:
+        that: "'rustdesk' not in gui_selected_casks"
+
+    - name: Include RustDesk with the dedicated switch
+      vars:
+        gui_install_rustdesk: true
+      ansible.builtin.assert:
+        that: "'rustdesk' in gui_selected_casks"
+
     - name: Exercise platform and installed-package scenarios
       ansible.builtin.include_tasks: selection-case.yml
       loop:

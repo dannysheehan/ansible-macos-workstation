@@ -4,6 +4,7 @@ socket_firewall_enabled: false  # Opt in for public registries on this workstati
 cli_tools_enabled: false
 kubernetes_tools_enabled: "{{ cli_tools_enabled }}"
 workstation_install_gui_apps: false
+gui_install_rustdesk: false  # Remote desktop client. Grant permissions interactively on the Mac.
 gui_install_knockknock: false  # On-demand audit of software that starts automatically on this Mac.
 gui_install_codexbar: false  # Optional menu bar quota monitor. Configure providers interactively.
 containers_enabled: false
@@ -85,6 +86,7 @@ gui_selected_casks: >-
   {{ (gui_apps_cask_packages
       + (['1password'] if gui_install_onepassword | default(onepassword_enabled) | bool else [])
       + (['codexbar'] if gui_install_codexbar | bool else [])
+      + (['rustdesk'] if gui_install_rustdesk | bool else [])
       + (['knockknock'] if gui_install_knockknock | bool else [])) | unique | list }}
 gui_apps_shared_casks:
   - brave-browser  # Primary browser for web apps and infrastructure consoles.
