@@ -15,6 +15,13 @@
       check_mode: false
       when: socket_firewall_enabled | bool
 
+    - name: Check the optional hook runner without installing Git hooks
+      ansible.builtin.command:
+        argv: [pre-commit, --version]
+      changed_when: false
+      check_mode: false
+      when: workstation_tools_groups | default([]) | intersect(['dev_checks', 'security']) | length > 0
+
     - name: Run installed core executables
       ansible.builtin.command:
         argv: ["{{ item }}", --version]
