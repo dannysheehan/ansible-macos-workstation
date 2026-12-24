@@ -52,7 +52,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 60
     env:
-      INVENTORY: inventory/local
+      TARGET: inventory/local
       ARGS: -e @inventory/examples/desktop.yml
       UV_PYTHON: "3.13"
     steps:
@@ -79,6 +79,8 @@ jobs:
           zsh -fic 'source home/dot_zshrc; (( $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))'
       - name: Preview and apply the mini profile
         run: |
+          make doctor
+          make plan
           make check
           make apply
       - name: Verify repeat deployment and smoke checks
