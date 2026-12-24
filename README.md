@@ -7,6 +7,8 @@ installs Git tooling, Zsh plugins, Neovim, chezmoi and terminal utilities.
 Desktop apps, cloud tools, Kubernetes, containers, macOS preferences and
 dotfiles deployment are optional. No personal GitHub account is required.
 
+Contributors can [enable local Git checks](CONTRIBUTING.md#local-hooks) in a trusted checkout.
+
 ## Start here
 
 | Situation | Guide |
