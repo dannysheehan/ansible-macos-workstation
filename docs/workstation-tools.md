@@ -21,7 +21,7 @@ ai_tools_selected: [opencode, codex, claude, agy, copilot, grok, hermes]
 | --- | --- |
 | `media` | Convert and inspect audio and video with FFmpeg. |
 | `dev_checks` | Install Python 3.12+, ShellCheck, Gitleaks and pre-commit. [Enable hooks](../CONTRIBUTING.md#local-hooks) per trusted checkout. |
-| `cli` | Query JSON and YAML with jq and Mike Farah yq. Search with ripgrep and fd, preview with bat, inspect resources with btop and dust. Use tmux for persistent sessions, direnv for project environments, just for tasks, xh for HTTP, tealdeer for `tldr`, ShellCheck and shfmt for scripts. |
+| `cli` | Query JSON and YAML with jq and Mike Farah yq. Search with ripgrep and fd, preview with bat, read Markdown with Glow, inspect resources with btop and dust. Use tmux for persistent sessions, direnv for project environments, just for tasks, xh for HTTP, tealdeer for `tldr`, ShellCheck and shfmt for scripts. |
 | `git` | Inspect changes with delta and stage hunks in lazygit. Git settings stay in your dotfiles. |
 | `security` | Scan for secrets with Gitleaks, assess images with Trivy, generate SBOMs with Syft and verify signatures with Cosign. Install pre-commit hooks separately in trusted repositories. |
 | `iac` | Plan with Terraform or OpenTofu, orchestrate with Terragrunt, check modules with TFLint, generate documentation with terraform-docs, build images with Packer and use Vault. Check playbooks with ansible-lint and yamllint. |
@@ -68,3 +68,11 @@ enable both `workstation_install_gui_apps: true` and `gui_install_codexbar: true
 on a supported Mac. The desktop role installs the cask. Launch it manually,
 select only the providers you use and review any credential or browser access
 requests. Installation grants no provider access through Ansible.
+
+## Reading Markdown
+
+Select the `cli` group to include [Glow](https://github.com/charmbracelet/glow).
+Run `glow README.md` to render a local file or `glow -p README.md` to page through it.
+
+The playbook uses the [Homebrew core formula](https://formulae.brew.sh/formula/glow/).
+No additional tap is needed.
