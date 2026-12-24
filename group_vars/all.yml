@@ -2,7 +2,7 @@
 # Preserve the tested CLI-only rollout. Optional roles require explicit opt-in.
 socket_firewall_enabled: false  # Opt in for public registries on this workstation.
 cli_tools_enabled: false
-kubernetes_tools_enabled: "{{ cli_tools_enabled }}"
+kubernetes_tools_enabled: false
 workstation_install_gui_apps: false
 gui_install_rustdesk: false  # Remote desktop client. Grant permissions interactively on the Mac.
 gui_install_knockknock: false  # On-demand audit of software that starts automatically on this Mac.

@@ -9,6 +9,12 @@
       ansible.builtin.assert:
         that: cluster_requested | length == 0
 
+    - name: Keep Kubernetes independent of a DevOps profile
+      vars:
+        cli_tools_enabled: true
+      ansible.builtin.assert:
+        that: cluster_requested == []
+
     - name: Support GitOps without a local Kubernetes installation
       vars:
         gitops_tools_enabled: true
