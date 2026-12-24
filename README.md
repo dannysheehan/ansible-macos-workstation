@@ -18,6 +18,14 @@ dotfiles deployment are optional. No personal GitHub account is required.
 | Remote desktop, Tailscale or OrbStack | [Troubleshooting](docs/troubleshooting.md) |
 | Intel or older macOS | [Compatibility and limitations](docs/reference.md#intel-and-older-macos-compatibility) |
 
+## Existing deployments
+
+Kubernetes clients now require `kubernetes_tools_enabled: true` even if
+`cli_tools_enabled` is set. Existing installations are left in place.
+For new profiles use the shared `iac`, `security` and `media` groups for
+Terraform and Vault, Trivy and FFmpeg respectively. The original CLI
+and media settings still work. Avoid selecting the same tool twice.
+
 ## Local quick start
 
 **Upgrading an existing checkout?** Make defaults to the computer running
@@ -112,6 +120,17 @@ the tool list first. A full apply installs the enabled tools. Use
 `make ai-verify` and check `alias uv npm` in a fresh Zsh terminal.
 If chezmoi owns your shell, include the Socket loader in its Zsh template.
 Upgrades are explicit. Preview them with `make ai-upgrade ARGS=--check`.
+
+## Check the two playbooks for drift
+
+After `make setup`, run `make parity` if the other workstation repository is
+checked out alongside this one. Use `make parity PEER=/path/to/other/checkout`
+for a different location. This optional offline check compares shared commands,
+role files, Socket aliases, client selections, package groups, controller
+requirements and CI test coverage. It reports differences without reading
+private inventories or executing code from the other checkout. Native package
+managers, WSL and Mac-only integrations are outside this comparison.
+The Ubuntu repository also runs this check weekly against both main branches.
 
 ## Customize and maintain
 

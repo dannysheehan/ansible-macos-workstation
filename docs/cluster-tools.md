@@ -57,8 +57,8 @@ provisioned by this role.
 
 ## macOS
 
-The Kubernetes selection still follows `cli_tools_enabled` unless explicitly
-overridden. The remaining groups are opt-in. Homebrew provides the formulae
+Set `kubernetes_tools_enabled: true` explicitly. Older profiles may have
+inherited this selection from `cli_tools_enabled`. Homebrew provides the formulae
 and handles upgrades. It bundles kubens with kubectx. Selecting Helm Diff
 also selects Helm. Rollouts uses a [pinned upstream release](../roles/cluster_clients/vars/main.yml)
 for Apple Silicon or Intel and requires `~/.local/bin` on PATH.

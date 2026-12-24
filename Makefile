@@ -161,3 +161,8 @@ omlx-apply: require-target ## Install or reconcile native oMLX
 
 omlx-verify: require-target ## Check native oMLX without changes
 	$(ANSIBLE_BIN)/ansible-playbook -i "$(TARGET)" omlx.yml --check -e omlx_verify_only=true $(ARGS)
+
+.PHONY: parity
+PEER ?= ../ansible-ubuntu-workstation
+parity: ## Compare shared settings against the other checkout (PEER=path)
+	$(ANSIBLE_BIN)/python scripts/check-parity.py "$(PEER)"

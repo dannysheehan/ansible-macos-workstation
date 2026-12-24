@@ -66,7 +66,7 @@ To stop using Socket, disable the host flag, remove `~/.config/socket/aliases.zs
 ## Prerequisites
 
 The controller can be Linux or macOS. It needs Python 3.12 or newer and `uv`.
-Python 3.12 uses ansible-core 2.20. Python 3.13 and newer use ansible-core 2.22, which requires at least Python 3.13 on the controller.
+Python 3.12 uses ansible-core 2.21.7 or newer in the 2.21 series. Python 3.13 and newer use ansible-core 2.22, which requires at least Python 3.13 on the controller.
 Ruby checks compatibility definitions in `make lint` and validates the generated Brewfile in `make test`.
 
 The target needs macOS 13 or newer, Apple's Command Line Tools, native Homebrew,
@@ -162,7 +162,7 @@ prerequisites. Tags do not enable a feature whose flag is false.
 | `base_configure_shell` | Allow fallback initialization for unmanaged shell files |
 | `base_uv_tools_to_install` | Python CLI apps installed with `uv tool install` |
 | `cli_tools_enabled` | Terraform, Vault, jq, yq and Trivy |
-| `kubernetes_tools_enabled` | kubectl, Helm, Helm Diff, k9s, kubectx/kubens, Kustomize, Stern and kubeconform. Defaults to `cli_tools_enabled` and can be selected independently with the `kubernetes` tag. |
+| `kubernetes_tools_enabled` | kubectl, Helm, Helm Diff, k9s, kubectx/kubens, Kustomize, Stern and kubeconform. Opt in separately from `cli_tools_enabled`. Use the `kubernetes` tag to narrow a run. |
 | `onepassword_cli_enabled` | Install the CLI independently. Defaults to enabled when both DevOps tools and `onepassword_enabled` are selected. |
 | `gui_install_onepassword` | Install the desktop app with the GUI role. Defaults to `onepassword_enabled`. |
 | `gui_install_knockknock` | Opt in to the on-demand persistence scanner on a GUI host. Defaults to false. See the [mini audit workflow](mac-mini.md#optional-persistence-audit). |
