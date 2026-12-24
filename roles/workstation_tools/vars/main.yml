@@ -1,7 +1,7 @@
 ---
 workstation_tools_catalog:
   media: [ffmpeg]
-  dev_checks: [python, shellcheck, gitleaks]
+  dev_checks: [python, shellcheck, gitleaks, pre-commit]
   cli: [jq, yq, ripgrep, fd, bat, glow, btop, tmux, direnv, just, dust, xh, tealdeer, shellcheck, shfmt]
   git: [git-delta, lazygit]
   security: [pre-commit, cosign, trivy, gitleaks, syft]
