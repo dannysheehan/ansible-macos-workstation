@@ -2,7 +2,7 @@
 workstation_tools_catalog:
   media: [ffmpeg]
   dev_checks: [python, shellcheck, gitleaks]
-  cli: [jq, yq, ripgrep, fd, bat, btop, tmux, direnv, just, dust, xh, tealdeer, shellcheck, shfmt]
+  cli: [jq, yq, ripgrep, fd, bat, glow, btop, tmux, direnv, just, dust, xh, tealdeer, shellcheck, shfmt]
   git: [git-delta, lazygit]
   security: [pre-commit, cosign, trivy, gitleaks, syft]
   iac: [opentofu, terraform-docs, terragrunt, ansible-lint, yamllint]
