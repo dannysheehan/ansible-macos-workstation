@@ -18,9 +18,17 @@
       ansible.builtin.assert:
         that: workstation_tools_packages == ['git-delta', 'lazygit']
 
+    - name: Select only development check dependencies
+      vars:
+        workstation_tools_groups: [dev_checks, dev_checks]
+        socket_firewall_enabled: false
+      ansible.builtin.assert:
+        that:
+          - workstation_tools_packages == ['python', 'shellcheck', 'gitleaks']
+
     - name: Select every package without pulling in a runtime
       vars:
-        workstation_tools_groups: [cli, git, security, iac, network, containers]
+        workstation_tools_groups: [cli, git, security, iac, network, containers, dev_checks]
       ansible.builtin.assert:
         that:
           - "['skopeo', 'trivy', 'gping', 'lazygit', 'jq', 'yamllint'] | difference(workstation_tools_packages) | length == 0"

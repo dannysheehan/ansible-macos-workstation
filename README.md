@@ -79,7 +79,10 @@ TARGET := inventory/private/remote.ini
 Ansible loads host variables beside the inventory, so a private inventory
 uses `inventory/private/host_vars/HOST.yml`. Use the inventory alias for HOST.
 Keep passwords out of both files. `Makefile.local` runs as Make code. A saved `TARGET :=` takes
-precedence over an exported TARGET. Use the command line for a one-off run.
+precedence over an exported TARGET. AI commands follow a saved or explicit
+TARGET even if AI_INVENTORY was exported earlier. To override just the AI
+target, pass `AI_INVENTORY=path` on the Make command line. Use the command
+line for a one-off run.
 
 A command-line target overrides the saved selection. For a
 [remote workstation](docs/bootstrap.md#2-establish-ssh-access-from-the-controller),

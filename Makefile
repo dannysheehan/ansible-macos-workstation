@@ -2,14 +2,19 @@
 .DEFAULT_GOAL := help
 -include Makefile.local
 INVENTORY ?= inventory/local
+target_origin := $(origin TARGET)
 TARGET ?= $(INVENTORY)
 ifeq ($(origin INVENTORY),command line)
 TARGET := $(INVENTORY)
 endif
-# An explicit TARGET wins over a stale AI_INVENTORY export.
-AI_INVENTORY ?= $(TARGET)
-ifeq ($(origin TARGET),command line)
+# A saved or explicit target wins over an old AI_INVENTORY export.
+# Make still gives an explicit command-line AI_INVENTORY highest priority.
+ifneq ($(target_origin),undefined)
 AI_INVENTORY := $(TARGET)
+else ifeq ($(origin INVENTORY),command line)
+AI_INVENTORY := $(TARGET)
+else
+AI_INVENTORY ?= $(TARGET)
 endif
 
 .PHONY: help setup install-requirements inventory ping bootstrap syntax lint test check apply smoke apply-smoke
