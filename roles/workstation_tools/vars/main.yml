@@ -1,10 +1,38 @@
 ---
 workstation_tools_catalog:
-  media: [ffmpeg]
-  dev_checks: [python, shellcheck, gitleaks, pre-commit]
-  cli: [jq, yq, ripgrep, fd, bat, glow, btop, tmux, direnv, just, dust, xh, tealdeer, shellcheck, shfmt]
+  media: [ffmpeg, yt-dlp]
+  dev_checks: [python, shellcheck, gitleaks, pre-commit, bats-core, actionlint]
+  cli: [jq, yq, ripgrep, fd, bat, glow, btop, tmux, direnv, just, dust, xh, tealdeer, shellcheck, shfmt, hyperfine, watchexec]
   git: [git-delta, lazygit]
-  security: [pre-commit, cosign, trivy, gitleaks, syft]
+  ai_security: []
+  atlassian: []
+  embedded: []
+  embedded_desktop: []
+  github: [act]
+  cryptomator: []
+  gitea: [tea]
+  security: [pre-commit, cosign, trivy, gitleaks, syft, osv-scanner]
   iac: [opentofu, terraform-docs, terragrunt, ansible-lint, yamllint]
-  network: [bind, mtr, tcpdump, iperf3, socat, netcat, whois, openssl@3, doggo, gping, grpcurl]
+  network: [lego, bind, mtr, tcpdump, iperf3, socat, netcat, whois, openssl@3, doggo, gping, grpcurl]
   containers: [lazydocker, dive, skopeo, crane, hadolint]
+
+workstation_tools_twg:
+  arm64:
+    url: https://teamwork-graph.atlassian.com/cli/twg-darwin-arm64-v1.6.2
+    sha256: f627d13460244ab59ad2bf8e4a6dd93f5726d65fc3d1523733afd27e2fac9981
+  x86_64:
+    url: https://teamwork-graph.atlassian.com/cli/twg-darwin-x64-v1.6.2
+    sha256: 516c188fbb39be77989101353efa156386c3692d76c7c883301b8b37e905cea9
+
+workstation_tools_python_catalog:
+  ai_security: [skillspector]
+  embedded: [esptool, mpremote]
+
+workstation_tools_cryptomator_version: "0.7.1"
+workstation_tools_cryptomator_archives:
+  arm64:
+    platform: mac-arm64
+    sha256: bc70b0826f66059419ab60b79e7e3629459fae1fa39df0f8c0cf0f555a732a1e
+  x86_64:
+    platform: mac-x64
+    sha256: 64ab9f9f4324652b55f6d34b2b879978f548a6c1fbda9b6e47e34b91719fbbcb
