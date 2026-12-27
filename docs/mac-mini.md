@@ -11,6 +11,12 @@ the macOS firewall and Finder preferences. Start OrbStack interactively if neede
 
 Use the [local quick start](../README.md#local-quick-start). Confirm
 `git remote get-url origin` points at `ansible-macos-workstation` if using Git.
+For optional tools, follow the [configuration walkthrough](workstation-tools.md#configure-a-workstation).
+The [annotated template](../inventory/examples/all-options.yml) starts with
+no extras or AI agents selected. The desktop example below enables apps and
+firewall management. Choose one starting file and merge additional settings
+into it. A second `cp -n` leaves the first file in place.
+
 From that checkout, prepare the optional desktop profile. Skip the copy if
 you already have your own settings.
 

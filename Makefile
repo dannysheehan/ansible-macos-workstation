@@ -62,7 +62,7 @@ endif
 	$(MAKE) install-requirements
 
 install-requirements: ## Install pinned Ansible collections
-	ANSIBLE_COLLECTIONS_PATH="$(CURDIR)/.ansible/collections" $(ANSIBLE_BIN)/ansible-galaxy collection install -r requirements.yaml -p .ansible/collections
+	ANSIBLE_COLLECTIONS_PATH="$(CURDIR)/.ansible/collections" $(ANSIBLE_BIN)/python scripts/install-collections.py $(ANSIBLE_BIN)/ansible-galaxy -p .ansible/collections
 
 inventory: ## Inspect target inventory
 	$(ANSIBLE_BIN)/ansible-inventory -i "$(TARGET)" --graph
