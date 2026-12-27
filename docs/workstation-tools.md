@@ -99,7 +99,7 @@ ai_tools_selected: [opencode, codex, claude, agy, copilot, grok, hermes]
 | `ai_security` | Install NVIDIA SkillSpector with uv to review skill directories. |
 | `embedded_desktop` | Install Arduino IDE and Etcher on a graphical workstation. |
 | `embedded` | Install esptool and mpremote with uv for ESP and MicroPython boards. |
-| `cryptomator` | Install the pinned Cryptomator CLI runtime and launcher for this user. |
+| `cryptomator` | Install the pinned CLI for this user. With `workstation_install_gui_apps: true`, also install Cryptomator.app via Homebrew. |
 | `gitea` | Install `tea` for existing Gitea workflows using [Homebrew](https://formulae.brew.sh/formula/tea). [Gitea retired tea](https://blog.gitea.com/release-of-gitea-cli-1.0.0/) in favour of `gt`. |
 | `git` | Inspect changes with delta and stage hunks in lazygit. Git settings stay in your dotfiles. |
 | `security` | Scan for secrets with Gitleaks, assess images with Trivy, generate SBOMs with Syft and verify signatures with Cosign. Check project dependencies with OSV-Scanner. Install pre-commit hooks separately in trusted repositories. |
@@ -118,7 +118,10 @@ Check `cryptomator-cli --version` and `cryptomator-cli list-mounters` after
 installation. Intel and Apple Silicon Macs can use the loopback WebDAV
 provider and macOS's built-in WebDAV client. The personal dotfiles switch
 `manageVault` installs the separate `vault.sh` helper. Vault creation and
-mounting are explicit user actions.
+mounting are explicit user actions. On a desktop, open Cryptomator from
+Applications and add an existing vault if needed. Lock the vault before
+switching between the GUI and CLI. Disabling desktop installation leaves
+an existing app in place.
 
 Run the base workstation setup before selecting the uv groups. The extras
 installer preserves existing Python commands. Use `uv tool upgrade` with

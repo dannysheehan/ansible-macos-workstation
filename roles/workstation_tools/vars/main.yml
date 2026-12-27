@@ -28,6 +28,8 @@ workstation_tools_python_catalog:
   ai_security: [skillspector]
   embedded: [esptool, mpremote]
 
+workstation_tools_cryptomator_desktop: >-
+  {{ 'cryptomator' in workstation_tools_groups and workstation_install_gui_apps | default(false) | bool }}
 workstation_tools_cryptomator_version: "0.7.1"
 workstation_tools_cryptomator_archives:
   arm64:

@@ -63,7 +63,7 @@ workstation_tools_groups: [
   # ai_security,       # Review agent skills locally with SkillSpector via uv
   # embedded,          # Flash ESP boards and manage MicroPython with uv tools
   # embedded_desktop,  # Arduino IDE and Etcher
-  # cryptomator,       # Cryptomator CLI for WebDAV mounts. No vault creation or migration
+  # cryptomator,       # Cryptomator CLI, plus the desktop app when workstation_install_gui_apps is true
 ]
 # Use make extras-upgrade for a deliberate refresh of managed releases.
 workstation_tools_upgrade: false

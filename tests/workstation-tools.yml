@@ -12,6 +12,18 @@
           - workstation_tools_packages == []
           - not workstation_tools_upgrade
 
+    - name: Select Cryptomator desktop only when both options are enabled
+      vars:
+        workstation_tools_groups: "{{ item.groups }}"
+        workstation_install_gui_apps: "{{ item.gui }}"
+      ansible.builtin.assert:
+        that: workstation_tools_cryptomator_desktop == item.expected
+      loop:
+        - {groups: [cryptomator], gui: true, expected: true}
+        - {groups: [cryptomator], gui: false, expected: false}
+        - {groups: [git], gui: true, expected: false}
+        - {groups: [], gui: false, expected: false}
+
     - name: Select the Gitea CLI once independently of Git tools
       vars:
         workstation_tools_groups: [gitea, gitea]
