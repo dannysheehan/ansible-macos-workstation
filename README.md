@@ -13,6 +13,7 @@ Contributors can [enable local Git checks](CONTRIBUTING.md#local-hooks) in a tru
 
 | Situation | Guide |
 | --- | --- |
+| Choose software and feature switches | [Annotated host configuration](inventory/examples/all-options.yml) |
 | New Mac, running locally | Quick start below |
 | Work Mac without a Git checkout | [Transfer a tarball and run locally](docs/reference.md#bootstrap-a-work-macbook-from-a-tarball) |
 | Remote Mac | [Controller access and private inventory](docs/bootstrap.md) |
@@ -55,6 +56,13 @@ and controller-specific options out of this file.
 If you already cloned the project, skip the clone and run setup from
 the existing directory. Make uses the project virtual environment directly.
 No global Ansible installation or GitHub login is needed.
+
+### Choose optional tools
+
+Follow the [worked example](docs/workstation-tools.md#configure-a-workstation)
+to select tools from [all-options.yml](inventory/examples/all-options.yml).
+Ansible reads the host file beside your selected inventory. Editing the
+example alone leaves your workstation unchanged.
 
 ### Preview and apply
 
