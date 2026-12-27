@@ -62,3 +62,13 @@ orb -m dev-ubuntu
 Repeat the preview with the same inventory and tags. Check `chezmoi status`
 on the target before editing shell files. Keep machine-specific overrides
 in local files. Avoid posting diffs that contain credentials or hostnames.
+
+## Ansible Galaxy is unavailable
+
+Run `make install-requirements` after preparing the controller. If Galaxy
+fails, the installer checks that the entire collection list still matches
+the reviewed pin. It downloads the corresponding community.general release
+commit from GitHub, verifies SHA-256 and installs the local source offline.
+A checksum mismatch stops installation. When changing the collection pin,
+review the release commit and archive checksum in
+[`scripts/install-collections.py`](../scripts/install-collections.py) together.
