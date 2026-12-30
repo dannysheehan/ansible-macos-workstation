@@ -86,6 +86,7 @@ lint: ## Run Ansible lint, YAML lint and compatibility Ruby syntax checks
 
 test: ## Check the Brewfile and run offline package-selection tests
 	$(ANSIBLE_BIN)/python -B roles/omlx/tests/test_configure.py
+	$(ANSIBLE_BIN)/python -B tests/cask-auth.py
 	ruby scripts/generate-brewfile.rb --check
 	$(ANSIBLE_BIN)/ansible-playbook -i localhost, -c local tests/package-selection.yml
 	$(ANSIBLE_BIN)/ansible-playbook -i localhost, -c local tests/vagrant.yml --check

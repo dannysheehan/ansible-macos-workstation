@@ -52,7 +52,9 @@
       when: homebrew_trust_supported and 'terraform-linters/tap/tflint' not in homebrew_trust_state.casks | default([])
 
     - name: Install the upstream TFLint cask
-      community.general.homebrew_cask:
+      no_log: true
+      diff: false
+      workstation_cask:
         name: terraform-linters/tap/tflint
         path: "{{ homebrew_prefix }}/bin"
         state: "{{ 'latest' if workstation_tools_upgrade | bool else 'present' }}"
@@ -86,7 +88,9 @@
   when: "'cryptomator' in workstation_tools_groups"
 
 - name: Install Cryptomator desktop alongside the CLI on GUI workstations
-  community.general.homebrew_cask:
+  no_log: true
+  diff: false
+  workstation_cask:
     name: cryptomator
     path: "{{ homebrew_prefix }}/bin"
     state: "{{ 'latest' if workstation_tools_upgrade | bool else 'present' }}"
@@ -95,7 +99,9 @@
   tags: [gui, desktop]
 
 - name: Install Arduino IDE and Etcher for embedded development
-  community.general.homebrew_cask:
+  no_log: true
+  diff: false
+  workstation_cask:
     name: [arduino-ide, etcher]
     path: "{{ homebrew_prefix }}/bin"
     state: "{{ 'latest' if workstation_tools_upgrade | bool else 'present' }}"

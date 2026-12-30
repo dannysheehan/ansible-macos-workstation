@@ -77,11 +77,16 @@ preparing a new Mac. These interactive prerequisites are not installed by the
 playbook.
 
 Ansible runs Homebrew as the workstation user. Vendor `.pkg` installers can
-require sudo. For those packages, supply
-`ansible_become_password` through Ansible Vault if a cask requires it. The cask
-module receives this securely via its `sudo_password` option. `-K` alone does
-not populate that variable for the cask module. Do not enable global `become`:
-Homebrew must not run as root.
+require sudo. Use `make apply ARGS="-K"` to enter the target user's sudo
+password once at startup. The local `workstation_cask` action passes the
+Ansible become password to `community.general.homebrew_cask` for package
+installs and upgrades. The firewall task uses normal Ansible privilege
+escalation. Keep global `become` disabled so Homebrew runs as your user.
+
+For unattended runs, supply `ansible_become_password` through Ansible Vault
+with an appropriate vault identity and omit `-K`. Never put passwords in
+Make arguments or plaintext inventory. App permissions and interactive sign-in
+remain separate from sudo authentication.
 
 ## Controller setup
 
@@ -187,17 +192,19 @@ make apply ARGS='-e homebrew_update_enabled=true -e homebrew_package_state=lates
 
 Set `vagrant_workstation_enabled: true` in private inventory to install the
 [Homebrew Vagrant cask](https://formulae.brew.sh/cask/vagrant) on Apple Silicon
-or Intel. Confirm the inventory first. The main playbook also runs its
-always-tagged prerequisites, Homebrew and base tasks. The package installer
-may require administrator authentication.
+or Intel. Confirm the inventory first. To limit changes to Vagrant, skip the
+always-tagged base and repository roles. The read-only preflight still runs.
 
 ```zsh
 make inventory TARGET=inventory/local
 make plan TARGET=inventory/local ARGS='-e vagrant_workstation_enabled=true'
-make check TARGET=inventory/local ARGS='--tags vagrant -e vagrant_workstation_enabled=true'
-make apply TARGET=inventory/local ARGS='--tags vagrant -e vagrant_workstation_enabled=true -K'
+make check TARGET=inventory/local ARGS='--tags vagrant --skip-tags base,repositories -e vagrant_workstation_enabled=true'
+make apply TARGET=inventory/local ARGS='-K --tags vagrant --skip-tags base,repositories -e vagrant_workstation_enabled=true'
 make smoke TARGET=inventory/local ARGS='--tags vagrant -e vagrant_workstation_enabled=true'
 ```
+
+The Vagrant installer reuses the initial `-K` prompt. If Vagrant is already
+installed and only plugins need to change, omit `-K`.
 
 ### Published plugins and local gems
 
