@@ -35,6 +35,9 @@
     - role: containers
       tags: [containers, optional]
       when: containers_enabled | bool
+    - role: vagrant
+      tags: [vagrant, optional]
+      when: vagrant_workstation_enabled | bool
     - role: macos-defaults
       tags: [preferences]
 

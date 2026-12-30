@@ -1,0 +1,5 @@
+---
+vagrant_workstation_enabled: false
+vagrant_binary: /opt/vagrant/bin/vagrant
+vagrant_workstation_plugins: []
+vagrant_workstation_gems: []

@@ -1,0 +1,14 @@
+---
+- name: Validate plugin selection
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Install the native Vagrant package as the workstation user
+  community.general.homebrew_cask:
+    name: vagrant
+    path: "{{ homebrew_prefix }}/bin"
+    state: "{{ homebrew_package_state }}"
+    sudo_password: "{{ ansible_become_password | default(omit) }}"
+
+- name: Manage Vagrant plugins as the workstation user
+  ansible.builtin.import_tasks: plugins.yml
+  become: false

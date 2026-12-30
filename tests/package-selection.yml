@@ -6,6 +6,13 @@
   vars_files:
     - ../group_vars/all.yml
   tasks:
+    - name: Keep Vagrant and provider installation opt-in
+      ansible.builtin.assert:
+        that:
+          - not vagrant_workstation_enabled
+          - vagrant_workstation_plugins == []
+          - vagrant_workstation_gems == []
+
     - name: Keep remote desktop opt-in
       ansible.builtin.assert:
         that: "'rustdesk' not in gui_selected_casks"

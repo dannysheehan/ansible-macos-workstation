@@ -169,6 +169,7 @@ prerequisites. Tags do not enable a feature whose flag is false.
 | `media_packages` | Optional Homebrew media formulae. The example desktop selects FFmpeg. |
 | `workstation_install_gui_apps` | Brave, Warp, Insync, Zed, PowerShell, Raspberry Pi Imager, Obsidian, Telegram, Postman and Slack |
 | `containers_enabled` | Install Colima, Docker CLI, Compose and Buildx |
+| `vagrant_workstation_enabled` | Install the [Vagrant CLI](#vagrant) and optional plugins |
 | `macos_defaults` | List of requested user preferences; empty by default |
 | `chezmoi_apply_enabled` / `chezmoi_source_repo` | Opt-in dotfile application after installation |
 
@@ -181,6 +182,49 @@ updates explicitly:
 make check ARGS='-e homebrew_update_enabled=true -e homebrew_package_state=latest'
 make apply ARGS='-e homebrew_update_enabled=true -e homebrew_package_state=latest'
 ```
+
+## Vagrant
+
+Set `vagrant_workstation_enabled: true` in private inventory to install the
+[Homebrew Vagrant cask](https://formulae.brew.sh/cask/vagrant) on Apple Silicon
+or Intel. Confirm the inventory first. The main playbook also runs its
+always-tagged prerequisites, Homebrew and base tasks. The package installer
+may require administrator authentication.
+
+```zsh
+make inventory TARGET=inventory/local
+make plan TARGET=inventory/local ARGS='-e vagrant_workstation_enabled=true'
+make check TARGET=inventory/local ARGS='--tags vagrant -e vagrant_workstation_enabled=true'
+make apply TARGET=inventory/local ARGS='--tags vagrant -e vagrant_workstation_enabled=true -K'
+make smoke TARGET=inventory/local ARGS='--tags vagrant -e vagrant_workstation_enabled=true'
+```
+
+### Published plugins and local gems
+
+Set both lists in private host variables. Published plugins are installed
+by name. For local plugins, use absolute paths on the target to trusted
+RubyGems builds with their original `name-version.gem` filenames.
+
+```yaml
+vagrant_workstation_enabled: true
+vagrant_workstation_plugins: [vagrant-hostmanager]
+vagrant_workstation_gems:
+  - "/opt/packages/vagrant-talos-0.1.0.pre.1.gem"
+```
+
+The published list defaults to `[vagrant-libvirt]` on Ubuntu and `[]` on macOS.
+The local list defaults to `[]` on both. Empty lists leave existing plugins
+installed. Use only one source per plugin. A matching local version is skipped,
+so bump the version for changed builds. Move any previous `vagrant_talos_gem`
+path into `vagrant_workstation_gems` as a list entry.
+
+For the experimental [Talos provider](https://github.com/dannysheehan/vagrant-talos),
+build a reviewed checkout with Ruby 3.1+ using `gem build vagrant-talos.gemspec`
+from its root. Copy the resulting gem to the selected target path.
+The provider documents a Linux controller with Vagrant 2.4 and talosctl 1.15.
+Validate macOS separately before using it with a disposable Talos host.
+Supply talosctl, credentials and the node at runtime as described upstream.
+This role leaves the default provider unchanged and creates no VMs.
 
 ## Intel and older macOS compatibility
 
