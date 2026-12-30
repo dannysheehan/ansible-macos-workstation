@@ -13,6 +13,7 @@ Contributors can [enable local Git checks](CONTRIBUTING.md#local-hooks) in a tru
 
 | Situation | Guide |
 | --- | --- |
+| Test in disposable guests | [Integration and end-to-end testing](docs/testing.md) |
 | Choose software and feature switches | [Annotated host configuration](inventory/examples/all-options.yml) |
 | New Mac, running locally | Quick start below |
 | Work Mac without a Git checkout | [Transfer a tarball and run locally](docs/reference.md#bootstrap-a-work-macbook-from-a-tarball) |
