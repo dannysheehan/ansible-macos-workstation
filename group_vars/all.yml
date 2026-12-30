@@ -8,6 +8,9 @@ gui_install_rustdesk: false  # Remote desktop client. Grant permissions interact
 gui_install_knockknock: false  # On-demand audit of software that starts automatically on this Mac.
 gui_install_codexbar: false  # Optional menu bar quota monitor. Configure providers interactively.
 containers_enabled: false
+vagrant_workstation_enabled: false
+vagrant_workstation_plugins: []
+vagrant_workstation_gems: []
 onepassword_enabled: true
 onepassword_cli_enabled: "{{ (cli_tools_enabled | bool) and (onepassword_enabled | bool) }}"
 # False leaves the current macOS firewall policy unmanaged.

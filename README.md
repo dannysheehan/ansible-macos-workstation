@@ -74,8 +74,9 @@ make check
 ```
 
 Expect only `localhost` for a local install. Review the package list and
-shell changes. For admin prompts such as the firewall or privileged casks,
-use `make apply ARGS=-K`. Run Homebrew as your regular user.
+shell changes. Use `make apply ARGS="-K"` to enter the target user's sudo password
+once for privileged cask installers and the optional firewall task. Homebrew
+runs as your regular user.
 
 ```sh
 make apply

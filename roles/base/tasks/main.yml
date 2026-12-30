@@ -23,11 +23,12 @@
     - base_selected_formulae | length > 0
 
 - name: Install compatible vendor packages
-  community.general.homebrew_cask:
+  no_log: true
+  diff: false
+  workstation_cask:
     name: "{{ base_selected_casks }}"
     path: "{{ homebrew_prefix }}/bin"
     state: "{{ homebrew_package_state }}"
-    sudo_password: "{{ ansible_become_password | default(omit) }}"
   become: false
   when:
     - homebrew_compat_ready | bool

@@ -8,6 +8,13 @@
     - name: Validate workstation prerequisites
       ansible.builtin.import_tasks: tasks/preflight.yml
 
+    - name: Verify selected Vagrant plugins
+      ansible.builtin.import_role:
+        name: vagrant
+        tasks_from: verify
+      when: vagrant_workstation_enabled | bool
+      tags: [vagrant]
+
     - name: Verify the selected Socket executable starts
       ansible.builtin.command:
         argv: ["{{ base_user_home }}/.local/bin/sfw", --help]

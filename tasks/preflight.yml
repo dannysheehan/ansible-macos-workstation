@@ -48,3 +48,4 @@
       devops_tools: "{{ cli_tools_enabled | bool }}"
       gui_apps: "{{ workstation_install_gui_apps | bool }}"
       containers: "{{ containers_enabled | bool }}"
+      vagrant: "{{ vagrant_workstation_enabled | bool }}"

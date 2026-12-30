@@ -35,6 +35,9 @@
     - role: containers
       tags: [containers, optional]
       when: containers_enabled | bool
+    - role: vagrant
+      tags: [vagrant, optional]
+      when: vagrant_workstation_enabled | bool
     - role: macos-defaults
       tags: [preferences]
 
@@ -45,11 +48,12 @@
 
   post_tasks:
     - name: Install 1Password CLI
-      community.general.homebrew_cask:
+      no_log: true
+      diff: false
+      workstation_cask:
         name: 1password-cli
         path: "{{ homebrew_prefix }}/bin"
         state: "{{ homebrew_package_state }}"
-        sudo_password: "{{ ansible_become_password | default(omit) }}"
       become: false
       when: onepassword_cli_enabled | bool
       tags: [onepassword, cli-tools, tools]

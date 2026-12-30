@@ -8,11 +8,12 @@
   when: gui_apps_formula_packages | length > 0
 
 - name: Install desktop applications
-  community.general.homebrew_cask:
+  no_log: true
+  diff: false
+  workstation_cask:
     name: "{{ gui_selected_casks }}"
     path: "{{ homebrew_prefix }}/bin"
     state: "{{ homebrew_package_state }}"
     # Register an identical existing GUI app while preserving differing installations.
     install_options: [adopt]
-    sudo_password: "{{ ansible_become_password | default(omit) }}"
   become: false

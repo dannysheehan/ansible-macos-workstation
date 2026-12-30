@@ -136,6 +136,9 @@ gui_install_codexbar: false  # Menu bar usage monitor
 gui_install_knockknock: false  # Audit login and startup items
 gui_install_rustdesk: false  # Remote desktop app. Grant permissions manually
 containers_enabled: false  # Colima and Docker CLI stack. Leave off for OrbStack
+vagrant_workstation_enabled: false  # Vagrant CLI, independent of local virtualization
+vagrant_workstation_plugins: []
+vagrant_workstation_gems: []  # Absolute paths to trusted name-version.gem files on the target
 manage_macos_firewall: false  # Keep current OS firewall policy
 # macos_defaults:
 #   - {domain: NSGlobalDomain, key: AppleShowAllExtensions, type: bool, value: true}
