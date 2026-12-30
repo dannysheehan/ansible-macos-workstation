@@ -51,17 +51,19 @@ jobs:
       - name: Install test dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y zsh shellcheck
+          sudo apt-get install -y git zsh shellcheck
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt pre-commit==4.7.0
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Validate workflows and repository hooks
         run: |
           actionlint
+          python3 scripts/supply-chain-guard.py
           make hooks-check
           bash tests/hooks.sh
       - name: Validate playbooks and test isolated homes
         run: |
+          command -v git
           make install-requirements
           .venv/bin/ansible-lint --offline playbook.yaml verify.yaml workstation-tools.yml
           python3 tests/make-targets.py

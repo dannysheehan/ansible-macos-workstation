@@ -27,6 +27,7 @@ jobs:
           # Ansible resolves the runner hostname on each platform fact lookup.
           # Keep that lookup local on this disposable VM.
           printf '127.0.0.1 %s\n' "$(hostname)" | sudo tee -a /etc/hosts >/dev/null
+          command -v git
           command -v uv || brew install uv
           make setup
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
@@ -68,6 +69,7 @@ jobs:
           # Ansible resolves the runner hostname on each platform fact lookup.
           # Keep that lookup local on this disposable VM.
           printf '127.0.0.1 %s\n' "$(hostname)" | sudo tee -a /etc/hosts >/dev/null
+          command -v git
           command -v uv || brew install uv
           make setup
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"

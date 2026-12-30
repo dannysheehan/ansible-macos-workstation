@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Install Ansible collections only from upstream Git repositories pinned to
+  release-tag commit SHAs. Stop using Ansible Galaxy.
+- Let Renovate manage dependency updates and add a CI guard for unpinned
+  collections, Actions and container images.
 - Add disposable integration and end-to-end runners with read-only test plans.
 
 - Add the optional `go` group for Go, gopls and Delve.
