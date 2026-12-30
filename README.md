@@ -168,3 +168,9 @@ Use `make cluster-check` before `make cluster-install` with your chosen TARGET.
 The optional [oMLX role](roles/omlx/README.md) installs the native app and can
 manage a loopback-only server. It leaves model downloads and client credentials
 to the owner. Existing AI clients keep their normal providers.
+
+## AI-assisted maintenance
+
+The maintainer uses AI tools to help maintain this project, including its
+documentation. The maintainer decides which changes to merge and remains
+responsible for the project.
