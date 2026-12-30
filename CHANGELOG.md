@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add the optional `go` group for Go, gopls and Delve.
 - Add a controller and workstation bootstrap guide, example inventories and
   explicit inventory selection with `target-ping`, `target-check` and `target-apply`.
 - Add local interactive GitHub key setup and an optional Ansible identity audit.

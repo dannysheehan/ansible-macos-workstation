@@ -24,6 +24,15 @@
         - {groups: [git], gui: true, expected: false}
         - {groups: [], gui: false, expected: false}
 
+    - name: Select Go tools once without pulling in other profiles
+      vars:
+        workstation_tools_groups: [go, go]
+        socket_firewall_enabled: false
+      ansible.builtin.assert:
+        that:
+          - workstation_tools_packages == ['go', 'gopls', 'delve']
+          - workstation_tools_python == []
+
     - name: Select the Gitea CLI once independently of Git tools
       vars:
         workstation_tools_groups: [gitea, gitea]

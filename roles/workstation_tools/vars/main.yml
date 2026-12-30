@@ -1,6 +1,7 @@
 ---
 workstation_tools_catalog:
   media: [ffmpeg, yt-dlp]
+  go: [go, gopls, delve]
   dev_checks: [python, shellcheck, gitleaks, pre-commit, bats-core, actionlint]
   cli: [jq, yq, ripgrep, fd, bat, glow, btop, tmux, direnv, just, dust, xh, tealdeer, shellcheck, shfmt, hyperfine, watchexec]
   git: [git-delta, lazygit]
