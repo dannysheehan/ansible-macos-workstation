@@ -114,8 +114,10 @@ installer = texts.get("scripts/install-collections.py", "")
 if not installer:
     errors.append("scripts/install-collections.py: missing Git-only collection installer")
 else:
-    if "galaxy.ansible.com" in installer or "codeload.github.com" in installer:
-        fail("scripts/install-collections.py", 1, "installer must not download collections from Galaxy")
+    if "urllib" in installer or "urlopen" in installer or "tarfile" in installer:
+        fail("scripts/install-collections.py", 1, "installer must not download collection archives")
+    if '"collection", "install"' not in installer and "'collection', 'install'" not in installer:
+        fail("scripts/install-collections.py", 1, "installer must install collections with ansible-galaxy")
     if "--no-deps" not in installer:
         fail("scripts/install-collections.py", 1, "installer must pass --no-deps")
     if "requirements.yaml" not in installer:
