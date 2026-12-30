@@ -84,9 +84,10 @@ lint: ## Run Ansible lint, YAML lint and compatibility Ruby syntax checks
 	$(ANSIBLE_BIN)/yamllint .
 	@for file in roles/homebrew/files/compat-tap/Formula/*.rb roles/homebrew/files/compat-tap/Casks/*.rb; do ruby -c "$$file" || exit; done
 
-test: ## Check the Brewfile and run offline package-selection tests
+test: test-runner ## Check the Brewfile and run offline package-selection tests
 	$(ANSIBLE_BIN)/python -B roles/omlx/tests/test_configure.py
 	$(ANSIBLE_BIN)/python -B tests/cask-auth.py
+	$(ANSIBLE_BIN)/ansible-playbook -i localhost, -c local tests/workstation-tools.yml
 	ruby scripts/generate-brewfile.rb --check
 	$(ANSIBLE_BIN)/ansible-playbook -i localhost, -c local tests/package-selection.yml
 	$(ANSIBLE_BIN)/ansible-playbook -i localhost, -c local tests/vagrant.yml --check
@@ -184,3 +185,15 @@ hooks-update: ## Refresh frozen hook revisions for review
 
 hooks-uninstall: ## Restore the previous pre-commit hook if present
 	pre-commit uninstall
+
+.PHONY: test-runner integration-plan integration e2e-plan e2e
+export BOX PROVIDER PROFILE
+test-runner: ## Exercise test routing and cleanup without creating guests
+	python3 -B tests/runner_test.py
+
+integration-plan: ## Preview isolated integration targets
+integration: ## Run disposable provisioning tests
+e2e-plan: ## Preview disposable machines and profiles
+e2e: ## Provision, repeat, restart and verify disposable machines
+integration-plan integration e2e-plan e2e:
+	@python3 -B tests/runner.py $@

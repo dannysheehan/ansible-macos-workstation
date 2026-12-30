@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add disposable integration and end-to-end runners with read-only test plans.
+
 - Add the optional `go` group for Go, gopls and Delve.
 - Add a controller and workstation bootstrap guide, example inventories and
   explicit inventory selection with `target-ping`, `target-check` and `target-apply`.
