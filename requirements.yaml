@@ -1,6 +1,7 @@
 ---
-# Install with ansible-galaxy collection install --no-deps -r requirements.yaml
-# Collections come only from upstream Git, pinned to the peeled release-tag commit.
+# Install with: ansible-galaxy collection install --no-deps -r requirements.yaml
+# Collections come only from upstream Git repositories, pinned to the release commit.
+# community.general 12.6.0 has no collection dependencies.
 collections:
   # collection: community.general
   - name: https://github.com/ansible-collections/community.general.git

@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from workflow_pins import check_workflow
+
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = ["requirements.yaml"]
 errors = []
@@ -296,6 +298,11 @@ for f, text in texts.items():
 
 if ".github/dependabot.yml" in texts or ".github/dependabot.yaml" in texts:
     errors.append(".github/dependabot.yml: remove Dependabot version updates so Renovate is the only update bot")
+
+for workflow_path, workflow_text in texts.items():
+    if workflow_path.startswith(".github/workflows/") and workflow_path.endswith((".yml", ".yaml")):
+        for problem in check_workflow(workflow_text):
+            fail(workflow_path, 1, problem)
 
 if errors:
     print("\n".join(errors), file=sys.stderr)
