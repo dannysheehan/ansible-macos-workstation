@@ -236,6 +236,10 @@ This role leaves the default provider unchanged and creates no VMs.
 
 ## Intel and older macOS compatibility
 
+**Intel Macs as targets:** The locked cryptography package has no Intel
+macOS wheel. Run setup on an Apple Silicon or Linux controller and manage
+the Intel Mac over SSH. See [remote setup](bootstrap.md).
+
 Ansible detects Intel Macs and macOS 13/14 and selects the tested compatibility
 path. `workstation_compatibility_override: true/false` can override detection.
 Native Homebrew uses `/usr/local` on Intel and `/opt/homebrew` on Apple Silicon.

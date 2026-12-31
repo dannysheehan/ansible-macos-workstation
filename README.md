@@ -32,6 +32,10 @@ and media settings still work. Avoid selecting the same tool twice.
 
 ## Local quick start
 
+**Intel Macs as targets:** The locked cryptography package has no Intel
+macOS wheel. Run setup on an Apple Silicon or Linux controller and manage
+the Intel Mac over SSH. See [remote setup](docs/bootstrap.md).
+
 **Upgrading an existing checkout?** Make defaults to the computer running
 the command. Previously `make apply` targeted the `macos` SSH alias. Check
 `make inventory` before applying. Use `TARGET=inventory/hosts` for the old SSH alias.
