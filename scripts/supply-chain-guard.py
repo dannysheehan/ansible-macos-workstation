@@ -301,7 +301,7 @@ if ".github/dependabot.yml" in texts or ".github/dependabot.yaml" in texts:
 
 for workflow_path, workflow_text in texts.items():
     if workflow_path.startswith(".github/workflows/") and workflow_path.endswith((".yml", ".yaml")):
-        for problem in check_workflow(workflow_text):
+        for problem in check_workflow(workflow_text, workflow_path):
             fail(workflow_path, 1, problem)
 
 if errors:
