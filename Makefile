@@ -53,12 +53,22 @@ target-plan: plan ## Alias for plan
 help: ## Show available commands
 	@awk -F ':.*## ' '/^[a-zA-Z0-9_-]+:.*## / {printf "  %-24s %s\n", $$1, $$2}' Makefile
 
-setup: ## Create this repository's controller virtual environment
+.PHONY: lock lock-check lock-update
+lock: ## Refresh controller lock, keeping compatible pins
+	python3 -I scripts/python-lock.py --write $(if $(filter 1,$(SOCKET_FIREWALL)),--socket)
+
+lock-update: ## Re-resolve eligible controller dependencies
+	python3 -I scripts/python-lock.py --write --upgrade $(if $(filter 1,$(SOCKET_FIREWALL)),--socket)
+
+lock-check: ## Verify input fingerprint and hashed pins offline
+	python3 -I scripts/python-lock.py
+
+setup: lock-check ## Create this repository's controller virtual environment
 ifeq ($(SOCKET_FIREWALL),1)
 	@test -x "$(HOME)/.local/bin/sfw" || { echo "Socket selected but ~/.local/bin/sfw is missing. Install the pinned release first." >&2; exit 1; }
 endif
 	uv venv --allow-existing .venv
-	$(UV_INSTALL) pip install --python .venv/bin/python -r requirements.txt
+	$(UV_INSTALL) pip install --python .venv/bin/python --only-binary=:all: --require-hashes -r requirements.lock
 	$(MAKE) install-requirements
 
 install-requirements: ## Install SHA-pinned Ansible collections from upstream Git
