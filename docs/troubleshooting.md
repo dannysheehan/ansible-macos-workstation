@@ -63,12 +63,12 @@ Repeat the preview with the same inventory and tags. Check `chezmoi status`
 on the target before editing shell files. Keep machine-specific overrides
 in local files. Avoid posting diffs that contain credentials or hostnames.
 
-## Ansible Galaxy is unavailable
+## Collection installation fails
 
-Run `make install-requirements` after preparing the controller. If Galaxy
-fails, the installer checks that the entire collection list still matches
-the reviewed pin. It downloads the corresponding community.general release
-commit from GitHub, verifies SHA-256 and installs the local source offline.
-A checksum mismatch stops installation. When changing the collection pin,
-review the release commit and archive checksum in
-[`scripts/install-collections.py`](../scripts/install-collections.py) together.
+Run `make install-requirements` after preparing the controller. Collections
+install only from their upstream Git repositories, pinned to the full commit
+SHA of the reviewed release tag in `requirements.yaml`. Git must be available.
+The installer uses `--no-deps`, so every required collection is listed
+explicitly. Ansible Galaxy is not used. When changing a pin, update both the
+commit SHA and the trailing release-tag comment so Renovate can keep them in
+sync.

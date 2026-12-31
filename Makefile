@@ -61,7 +61,8 @@ endif
 	$(UV_INSTALL) pip install --python .venv/bin/python -r requirements.txt
 	$(MAKE) install-requirements
 
-install-requirements: ## Install pinned Ansible collections
+install-requirements: ## Install SHA-pinned Ansible collections from upstream Git
+	@command -v git >/dev/null || { echo 'git is required to install collections from upstream Git.' >&2; exit 1; }
 	ANSIBLE_COLLECTIONS_PATH="$(CURDIR)/.ansible/collections" $(ANSIBLE_BIN)/python scripts/install-collections.py $(ANSIBLE_BIN)/ansible-galaxy -p .ansible/collections
 
 inventory: ## Inspect target inventory

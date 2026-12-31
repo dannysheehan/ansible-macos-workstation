@@ -99,9 +99,10 @@ make bootstrap TARGET=inventory/private/remote.ini
 ```
 
 `make setup` creates `.venv`, installs the controller dependencies and installs
-`community.general` 12.6.0 into `.ansible/collections`, matching the collection
-used by the Ubuntu repository. It does not provision the Mac. `make bootstrap`
-checks Ansible connectivity to the selected target.
+`community.general` from the upstream Git repository at the commit for tag
+12.6.0 into `.ansible/collections`. Collection installs need Git and never use
+Ansible Galaxy. It does not provision the Mac. `make bootstrap` checks Ansible
+connectivity to the selected target.
 
 `inventory/hosts` uses the `macos` SSH alias. Your SSH configuration supplies its
 user, port and identity. Host-key checking remains enabled. If Python discovery

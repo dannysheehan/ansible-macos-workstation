@@ -1,42 +1,83 @@
-"""Install the locked collections, with a verified source for Galaxy outages."""
+"""Install SHA-pinned Ansible collections and roles from upstream Git only."""
 
-import hashlib
+import re
+import shutil
 import subprocess
 import sys
-import tarfile
-import tempfile
-import urllib.request
 from pathlib import Path
 
-import yaml
+REQUIREMENTS = Path("requirements.yaml")
+SHA = re.compile(r"^[a-f0-9]{40}$")
+GIT_SOURCE = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+\.git$")
 
-# Upstream community.general tag 12.6.0, peeled to its release commit.
-COMMIT = "25b09239f67f73b82a81418017dd0dfd58e50d6f"
-SHA256 = "8823223c153892324149cb6d106eb1e0b98c34ca281a7ce45ad846ebbfbe7974"
-LOCK = {"collections": [{"name": "community.general", "version": "12.6.0"}]}
+
+def load_requirements():
+    try:
+        import yaml
+    except ImportError:
+        sys.exit("PyYAML is required to read requirements.yaml")
+    data = yaml.safe_load(REQUIREMENTS.read_text()) or {}
+    if not isinstance(data, dict):
+        sys.exit("requirements.yaml must be a mapping of collections and roles")
+    return data
+
+
+def pinned_git_entry(kind, entry):
+    if not isinstance(entry, dict):
+        sys.exit(f"{kind} entries must be mappings with an upstream Git source")
+    source = entry.get("name") if kind == "collection" else entry.get("src")
+    version = str(entry.get("version", ""))
+    if kind == "collection" and entry.get("type") != "git":
+        sys.exit(f"collection {source!r} must set type: git")
+    if kind == "role" and entry.get("scm", "git") != "git":
+        sys.exit(f"role {source!r} must set scm: git")
+    if not isinstance(source, str) or not GIT_SOURCE.fullmatch(source):
+        sys.exit(f"{kind} {source!r} must come from an upstream GitHub repository")
+    if not SHA.fullmatch(version):
+        sys.exit(f"{kind} {source} must be pinned to a full 40-character commit SHA")
 
 
 def main():
-    install = [sys.argv[1], "collection", "install", *sys.argv[2:]]
-    requirements = Path("requirements.yaml")
-    result = subprocess.run([*install, "-r", str(requirements)])
-    if not result.returncode:
-        return
-    if yaml.safe_load(requirements.read_text()) != LOCK:
-        sys.exit("Galaxy failed and the fallback does not match requirements.yaml")
+    if shutil.which("git") is None:
+        sys.exit("git is required to install Ansible collections and roles from upstream Git")
+    if not REQUIREMENTS.is_file():
+        sys.exit("requirements.yaml is missing")
+    if len(sys.argv) < 2:
+        sys.exit("usage: install-collections.py ANSIBLE_GALAXY [collection-install-args...]")
 
-    print("Galaxy install failed. Verifying upstream community.general 12.6.0.", flush=True)
-    url = f"https://codeload.github.com/ansible-collections/community.general/tar.gz/{COMMIT}"
-    with tempfile.TemporaryDirectory() as tmp:
-        archive = Path(tmp) / "source.tar.gz"
-        with urllib.request.urlopen(url, timeout=60) as response:
-            archive.write_bytes(response.read())
-        if hashlib.sha256(archive.read_bytes()).hexdigest() != SHA256:
-            sys.exit("Unexpected community.general archive checksum")
-        with tarfile.open(archive) as source:
-            source.extractall(tmp, filter="data")
-        collection = Path(tmp) / f"community.general-{COMMIT}"
-        subprocess.run([*install, "--offline", str(collection)], check=True)
+    galaxy = sys.argv[1]
+    extra = sys.argv[2:]
+    data = load_requirements()
+    collections = data.get("collections") or []
+    roles = data.get("roles") or []
+    if not collections and not roles:
+        sys.exit("requirements.yaml does not list any collections or roles")
+    for entry in collections:
+        pinned_git_entry("collection", entry)
+    for entry in roles:
+        pinned_git_entry("role", entry)
+
+    if collections:
+        subprocess.run(
+            [galaxy, "collection", "install", "--no-deps", "-r", str(REQUIREMENTS), *extra],
+            check=True,
+        )
+    if roles:
+        role_args = [galaxy, "role", "install", "--no-deps", "-r", str(REQUIREMENTS)]
+        # Collection install uses -p for collections_path; roles need a roles path.
+        skip_next = False
+        filtered = []
+        for arg in extra:
+            if skip_next:
+                skip_next = False
+                continue
+            if arg in ("-p", "--collections-path"):
+                skip_next = True
+                continue
+            if arg.startswith("--collections-path="):
+                continue
+            filtered.append(arg)
+        subprocess.run([*role_args, *filtered], check=True)
 
 
 if __name__ == "__main__":
